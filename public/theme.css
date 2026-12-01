@@ -605,7 +605,7 @@ textarea {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  z-index: 1200;
+  z-index: 2000;
   width: min(380px, 86vw);
   max-height: 342px;
   overflow-y: auto;

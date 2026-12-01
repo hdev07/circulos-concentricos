@@ -133,8 +133,14 @@
       bar.appendChild(botones);
     }
 
-    // insertar la barra y ocultar la rejilla vieja
-    container.parentNode.insertBefore(bar, container);
+    // insertar la barra FUERA del .header (que recorta con overflow:hidden),
+    // justo antes del mapa; si no hay mapa, cae al lugar del contenedor viejo.
+    var mapCont = document.querySelector('.mapa-container');
+    if (mapCont && mapCont.parentNode) {
+      mapCont.parentNode.insertBefore(bar, mapCont);
+    } else {
+      container.parentNode.insertBefore(bar, container);
+    }
     container.style.display = 'none';
     return 'done';
   }
