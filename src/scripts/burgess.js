@@ -1,515 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Modelo de Burgess - Círculos Concéntricos - CTM El Risco</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    body {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      padding: 0;
-    }
-
-    .container {
-      max-width: none;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .header {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      margin: 0 auto 20px auto;
-    }
-
-    .header h1 {
-      color: #2c3e50;
-      font-size: 2.2rem;
-      text-align: center;
-      margin-bottom: 5px;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #7f8c8d;
-      font-size: 1rem;
-      margin-bottom: 12px;
-    }
-
-    .modelo-info {
-      background: #f8f9fa;
-      padding: 15px;
-      border-radius: 10px;
-      margin: 15px 0;
-      border-left: 4px solid #667eea;
-    }
-
-    .modelo-info h3 {
-      margin: 0 0 10px 0;
-      color: #2c3e50;
-    }
-
-    .modelo-info p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: #666;
-    }
-
-    .controles-burgess {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-      margin-bottom: 15px;
-    }
-
-    .control-grupo h3 {
-      color: #2c3e50;
-      font-size: 1rem;
-      margin-bottom: 8px;
-    }
-
-    .control-grupo select {
-      width: 100%;
-      padding: 8px;
-      border: 2px solid #e9ecef;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      background: white;
-    }
-
-    .botones-container {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-
-    .btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(45deg, #667eea, #764ba2);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-    }
-
-    .btn-secondary {
-      background: #6c757d;
-      color: white;
-    }
-
-    .btn-secondary:hover {
-      background: #5a6268;
-      transform: translateY(-2px);
-    }
-
-    .mapa-container {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      position: relative;
-      margin: 0 -20px;
-      border-radius: 0;
-    }
-
-    .mapa-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .mapa-title {
-      color: #2c3e50;
-      font-size: 1.8rem;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .controles-mapa {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      width: 100%;
-    }
-
-    .control-btn {
-      padding: 10px 15px;
-      background: #f8f9fa;
-      border: 2px solid #e9ecef;
-      border-radius: 15px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      color: #495057;
-    }
-
-    .control-btn:hover {
-      background: #667eea;
-      color: white;
-      border-color: #667eea;
-      transform: translateY(-1px);
-    }
-
-    .control-btn.activo {
-      background: #28a745;
-      color: white;
-      border-color: #28a745;
-    }
-
-    .control-btn.inactivo {
-      background: #dc3545;
-      color: white;
-      border-color: #dc3545;
-      opacity: 0.8;
-    }
-
-    #map {
-      height: 80vh;
-      width: 100%;
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    }
-
-    .estadisticas {
-      position: absolute;
-      top: 90px;
-      right: 30px;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      z-index: 1000;
-      min-width: 220px;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .estadisticas h4 {
-      color: #2c3e50;
-      margin: 0 0 15px 0;
-      font-size: 1.2rem;
-      text-align: center;
-      border-bottom: 2px solid #667eea;
-      padding-bottom: 8px;
-    }
-
-    .stat-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-      padding: 5px 0;
-    }
-
-    .stat-number {
-      font-weight: 700;
-      color: #667eea;
-      font-size: 1.1rem;
-      background: rgba(102, 126, 234, 0.1);
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-
-    .leyenda {
-      padding: 15px;
-      background: rgba(255, 255, 255, 0.98);
-      border-radius: 15px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      max-height: 85vh;
-      overflow-y: auto;
-      width: 320px;
-      backdrop-filter: blur(10px);
-      font-size: 0.85rem;
-      border: 2px solid #667eea;
-    }
-
-    .leyenda h4 {
-      margin: 0 0 15px;
-      font-size: 1.1rem;
-      color: #2c3e50;
-      text-align: center;
-    }
-
-    .leyenda-item-detallada {
-      margin-bottom: 15px;
-      padding: 12px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 249, 250, 0.95));
-      transition: all 0.3s ease;
-      cursor: pointer;
-    }
-
-    .leyenda-item-detallada:hover {
-      transform: scale(1.02);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-    }
-
-    .loading {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: white;
-      padding: 30px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      z-index: 2000;
-      text-align: center;
-    }
-
-    .loading h3 {
-      color: #2c3e50;
-      margin-bottom: 15px;
-    }
-
-    .spinner {
-      width: 40px;
-      height: 40px;
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #667eea;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto;
-    }
-
-    @keyframes spin {
-      0% {
-        transform: rotate(0deg);
-      }
-
-      100% {
-        transform: rotate(360deg);
-      }
-    }
-
-    .notificacion {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.8);
-      color: white;
-      padding: 15px 25px;
-      border-radius: 25px;
-      z-index: 2000;
-      font-size: 1rem;
-      font-weight: 500;
-    }
-
-    /* Estilos para las etiquetas de nivel en el centro de los círculos */
-    .etiqueta-nivel-centro {
-      z-index: 1000 !important;
-    }
-
-    .etiqueta-nivel-centro .leaflet-div-icon {
-      background: transparent !important;
-      border: none !important;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .container {
-        padding: 10px;
-      }
-
-      .controles-burgess {
-        grid-template-columns: 1fr;
-      }
-
-      .controles-mapa {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .estadisticas {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        right: auto;
-        top: auto;
-        width: calc(100% - 40px);
-        max-width: 300px;
-      }
-
-      .leyenda {
-        width: calc(100% - 20px);
-        max-width: 280px;
-      }
-
-      /* Botón de regreso al índice principal */
-      .back-button {
-        position: relative;
-        top: auto;
-        left: auto;
-        margin-bottom: 15px;
-        width: 100%;
-        text-align: center;
-      }
-    }
-
-    /* Botón de regreso al índice principal */
-    .back-button {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      background: rgba(255, 255, 255, 0.95);
-      border: none;
-      border-radius: 50px;
-      padding: 12px 20px;
-      cursor: pointer;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      transition: all 0.3s ease;
-      z-index: 1000;
-      backdrop-filter: blur(10px);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #2c3e50;
-      border: 2px solid rgba(102, 126, 234, 0.2);
-    }
-
-    .back-button:hover {
-      background: white;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      border-color: #667eea;
-      color: #667eea;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Botón de regreso al índice principal -->
-  <button class="back-button" onclick="window.location.href='../index.html'">
-    ← Volver al Índice Principal
-  </button>
-
-  <div class="container">
-    <!-- Header con título -->
-    <div class="header">
-      <h1>🏛️ Modelo de Burgess - Círculos Concéntricos</h1>
-      <p class="subtitle">CTM El Risco - Teoría Urbana de Ernest Burgess (5 Niveles)</p>
-
-      <!-- Información del modelo -->
-      <div class="modelo-info">
-        <h3>📚 Modelo Teórico de Ernest Burgess (1925)</h3>
-        <p>
-          Teoría de desarrollo urbano que describe la ciudad como una serie de círculos concéntricos,
-          cada uno con características socioeconómicas y funcionales específicas.
-        </p>
-      </div>
-
-      <!-- Controles del modelo -->
-      <div class="controles-burgess">
-        <div class="control-grupo">
-          <h3>🎯 Visualización</h3>
-          <select id="modo-burgess">
-            <option value="teorico">📖 Modelo Teórico Puro</option>
-            <option value="adaptado">🏘️ Adaptado a El Risco</option>
-          </select>
-        </div>
-
-        <div class="control-grupo">
-          <h3>📏 Escala de Radios</h3>
-          <select id="escala-radios">
-            <option value="proporcional">📐 Proporcional</option>
-            <option value="uniforme">⚖️ Uniforme</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Botones de acción -->
-      <div class="botones-container">
-        <button class="btn btn-primary" id="btn-generar-modelo">🏗️ Generar Modelo</button>
-        <button class="btn btn-secondary" id="btn-reset-modelo">🔄 Resetear</button>
-      </div>
-    </div>
-
-    <!-- Container del mapa -->
-    <div class="mapa-container">
-      <div class="mapa-header">
-        <h2 class="mapa-title">🏘️ Mapa Interactivo</h2>
-        <div class="controles-mapa">
-          <button class="control-btn" id="btn-centrar">🎯 Centrar</button>
-          <button class="control-btn" id="btn-cambiar-mapa">🗺️ Cambiar Mapa</button>
-          <button class="control-btn activo" id="btn-toggle-etiquetas">🏷️ Etiquetas</button>
-          <button class="control-btn" id="btn-toggle-estadisticas">📊 Estadísticas</button>
-          <button class="control-btn" id="btn-toggle-leyenda">🔍 Leyenda</button>
-          <button class="control-btn" id="btn-exportar-imagen">📸 Exportar</button>
-        </div>
-      </div>
-
-      <div id="map"></div>
-
-      <!-- Estadísticas flotantes -->
-      <div class="estadisticas" id="estadisticas" style="display: none;">
-        <h4>📊 Modelo de Burgess</h4>
-        <div class="stat-item">
-          <span>Niveles:</span>
-          <span class="stat-number" id="niveles-burgess">5</span>
-        </div>
-        <div class="stat-item">
-          <span>Radio máximo:</span>
-          <span class="stat-number" id="radio-maximo">0m</span>
-        </div>
-        <div class="stat-item">
-          <span>Área total:</span>
-          <span class="stat-number" id="area-total">0 ha</span>
-        </div>
-        <div class="stat-item">
-          <span>Modelo:</span>
-          <span class="stat-number" id="tipo-modelo">Teórico</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Loading -->
-  <div class="loading" id="loading">
-    <h3>🔄 Cargando mapa...</h3>
-    <div class="spinner"></div>
-    <p>Preparando modelo de Burgess</p>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
-  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script>
-    // Variables globales para el modelo de Burgess
+// Variables globales para el modelo de Burgess
     let map;
     let circulosLayer;
     let leyendaControl;
@@ -533,7 +22,7 @@
         ],
         rasgosClave: "Alta concentración de comercio minorista, servicios básicos, paradero de microbuses y mototaxis, flujo peatonal intenso.",
         correspondencia: "Pequeño núcleo comercial-administrativo (mercado 'El Risco', explanada cívica, estación de transporte público sobre Eje 5 Norte)",
-        color: "#e41a1c",
+        color: "#FF6B6B",
         poblacion: "Trabajadores diurnos, comerciantes",
         actividades: "Comercio, servicios básicos, transporte público"
       },
@@ -549,7 +38,7 @@
         ],
         rasgosClave: "Mezcla de usos; vivienda más antigua con cuartos subdivididos y renta; mayor deterioro físico, presencia de giros negros y alta rotación de población.",
         correspondencia: "Corredores de vivienda colectiva y comercios en planta baja alrededor del núcleo (edificios de la CTM, vecindades remodeladas)",
-        color: "#377eb8",
+        color: "#7DA9FF",
         poblacion: "Inquilinos, trabajadores de bajos ingresos",
         actividades: "Vivienda de transición, comercio mixto"
       },
@@ -565,7 +54,7 @@
         ],
         rasgosClave: "Densidad media-alta, población de trabajadores industriales y de servicios; equipamiento escolar y deportivo comunitario; cohesión social moderada.",
         correspondencia: "Conjuntos habitacionales CTM de los años 70-80 (edificios de 4-5 niveles) y fraccionamientos INFONAVIT cercanos",
-        color: "#4daf4a",
+        color: "#5FD98A",
         poblacion: "Trabajadores industriales y de servicios",
         actividades: "Residencial obrero, servicios comunitarios"
       },
@@ -581,7 +70,7 @@
         ],
         rasgosClave: "Propiedad individual; mejoras paulatinas (remodelación, ampliación); menor densidad; familias de ingresos medios-bajos; aumento de automóviles particulares.",
         correspondencia: "Calles internas con casas autoconstruidas de 2-3 niveles (ej. Calle Central, Avenida de las Torres), pequeños dúplex y lotes unifamiliares",
-        color: "#984ea3",
+        color: "#C79BEA",
         poblacion: "Familias de ingresos medios-bajos",
         actividades: "Residencial unifamiliar, servicios especializados"
       },
@@ -597,7 +86,7 @@
         ],
         rasgosClave: "Expansión periférica de clase trabajadora y media; fraccionamientos cerrados y parques industriales; dependencia del transporte suburbano; desplazamientos diarios al Risco o al Centro.",
         correspondencia: "Colonias y municipios colindantes: Candelaria Ticomán, San Juan de Aragón, y, más allá, Ecatepec, Tecámac",
-        color: "#ff7f00",
+        color: "#F5B85C",
         poblacion: "Clase trabajadora y media periférica",
         actividades: "Residencial suburbano, industria, recreación"
       }
@@ -605,6 +94,11 @@
 
     // Configuraciones de diferentes mapas
     const tiposMapas = [
+      {
+        nombre: 'Carto Oscuro',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=__CARTO_KEY__',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      },
       {
         nombre: 'OpenStreetMap',
         url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -675,7 +169,7 @@
     function mostrarError(mensaje) {
       const loading = document.getElementById('loading');
       loading.innerHTML = `
-        <h3>❌ Error</h3>
+        <h3>Error</h3>
         <p>${mensaje}</p>
       `;
       loading.style.background = '#f8d7da';
@@ -893,7 +387,7 @@
               ${nivel.nivel}
             </div>
             <div>
-              <h4 style="margin: 0; font-size: 16px;">${nivel.nombre}</h4>
+              <h3 style="margin: 0; font-size: 16px;">${nivel.nombre}</h3>
               <p style="margin: 2px 0 0 0; font-size: 12px; opacity: 0.9;">${nivel.descripcion}</p>
             </div>
           </div>
@@ -921,7 +415,7 @@
             </div>
             
             <div style="
-              background: #f8f9fa;
+              background: rgba(255,255,255,0.05); color: var(--text-2);
               padding: 8px;
               border-radius: 8px;
               margin-bottom: 10px;
@@ -995,9 +489,9 @@
         leyendaControl.onAdd = function () {
           const div = L.DomUtil.create('div', 'leyenda');
           div.innerHTML = `
-            <h4 style="text-align: center; margin-bottom: 15px; color: #2c3e50; border-bottom: 3px solid #667eea; padding-bottom: 8px;">
-              🏛️ Modelo de Burgess - CTM El Risco
-            </h4>
+            <h3 style="text-align: center; margin-bottom: 15px; color: var(--text); border-bottom: 3px solid #7DA9FF; padding-bottom: 8px;">
+               Modelo de Burgess - CTM El Risco
+</h3>
           `;
 
           modeloBurgess.forEach((nivel, i) => {
@@ -1134,7 +628,7 @@
       try {
         document.getElementById('btn-centrar').addEventListener('click', function () {
           const poligonoLayer = L.geoJSON(poligonoElRisco, {
-            style: { color: '#667eea', fillOpacity: 0.1, weight: 3 }
+            style: { color: '#7DA9FF', fillOpacity: 0.1, weight: 3 }
           });
           map.fitBounds(poligonoLayer.getBounds());
           mostrarNotificacion('🎯 Mapa centrado en CTM El Risco');
@@ -1379,7 +873,7 @@
         // Añadir el polígono al mapa
         const poligonoLayer = L.geoJSON(poligonoElRisco, {
           style: {
-            color: '#667eea',
+            color: '#7DA9FF',
             fillOpacity: 0.1,
             weight: 3
           }
@@ -1418,7 +912,3 @@
     } else {
       inicializar();
     }
-  </script>
-</body>
-
-</html>

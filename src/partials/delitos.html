@@ -1,0 +1,114 @@
+<header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Observatorio CTM El Risco — inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>Observatorio</strong>
+          <small>CTM El Risco</small>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Módulos">
+        <a href="/delitos/" class="is-active">Mapa</a>
+        <a href="/riesgo/">Riesgo</a>
+        <a href="/hot-spot/">Hot spots</a>
+        <a href="/burgess/">Burgess</a>
+        <a href="/datos/">Datos</a>
+      </nav>
+
+      <a class="topbar-cta" href="/">← Panel</a>
+    </div>
+  </header>
+
+  <div class="container" role="main">
+    <!-- Header con título -->
+    <div class="header">
+      <p class="eyebrow">Módulo 01 · Mapa base</p>
+      <h1>Mapa de Delitos</h1>
+      <p class="subtitle">CTM El Risco - Análisis de seguridad con círculos concéntricos</p>
+
+      <!-- Filtros principales -->
+      <div class="filtros-container">
+        <h2 class="sr-only">Filtros</h2>
+        <div class="filtro-card filtro-tipos-delito">
+          <h3>Tipos de Delito</h3>
+          <div class="tipos-chips" id="tipos-delito">
+            <!-- Se llenarán dinámicamente como chips -->
+          </div>
+        </div>
+
+        <div class="filtro-card filtro-otros">
+          <div class="filtro-grupo">
+            <h3>Año</h3>
+            <select aria-label="Año" id="filtro-ano">
+              <option value="">Todos los años</option>
+              <!-- Se llenarán dinámicamente -->
+            </select>
+          </div>
+
+          <div class="filtro-grupo">
+            <h3>Visualización</h3>
+            <select aria-label="Visualización" id="modo-visualizacion">
+              <option value="concentracion">Por concentración</option>
+              <option value="porcentaje">Por porcentaje</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="botones-container">
+        <button class="btn btn-primary" id="btn-aplicar-filtros">Aplicar Filtros</button>
+        <button class="btn btn-secondary" id="btn-limpiar-filtros">Limpiar Todo</button>
+      </div>
+
+      <!-- Resultados de filtros -->
+      <div class="resultados-filtro" id="resultados-filtro" style="display: none;">
+        <!-- Se mostrará información de los filtros aplicados -->
+      </div>
+    </div>
+
+    <!-- Container del mapa -->
+    <div class="mapa-container">
+      <div class="mapa-header">
+        <h2 class="mapa-title">Lienzo interactivo</h2>
+        <div class="controles-mapa">
+          <button class="control-btn" id="btn-centrar">Centrar</button>
+          <button class="control-btn" id="btn-cambiar-mapa">Cambiar Mapa</button>
+          <button class="control-btn" id="btn-toggle-estadisticas">Estadísticas</button>
+          <button class="control-btn" id="btn-toggle-leyenda">Leyenda</button>
+          <button class="control-btn" id="btn-exportar-imagen">Exportar</button>
+        </div>
+      </div>
+
+      <div id="map"></div>
+
+      <!-- Estadísticas flotantes -->
+      <div class="estadisticas" id="estadisticas" style="display: none;">
+        <h3>Estadísticas</h3>
+        <div class="stat-item">
+          <span>Total delitos:</span>
+          <span class="stat-number" id="total-delitos-num">0</span>
+        </div>
+        <div class="stat-item">
+          <span>Tipos únicos:</span>
+          <span class="stat-number" id="tipos-delitos-num">0</span>
+        </div>
+        <div class="stat-item">
+          <span>Filtrados:</span>
+          <span class="stat-number" id="delitos-mostrados">0</span>
+        </div>
+        <div class="stat-item">
+          <span>Círculos:</span>
+          <span class="stat-number" id="circulos-mostrados">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <h3>Cargando mapa...</h3>
+    <div class="spinner"></div>
+    <p>Preparando datos de delitos</p>
+  </div>

@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import bodyHtml from '../partials/burgess.html?raw';
+import pageJsRaw from '../scripts/burgess.js?raw';
+
+const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
+---
+
+<Layout title={"Círculos Concéntricos de Burgess — Observatorio CTM El Risco"} description={"El modelo urbano de Ernest Burgess aplicado a CTM El Risco: anillos concéntricos y análisis por distancia al centro."}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="/styles/burgess.css" />
+    <link rel="stylesheet" href="/theme.css" />
+  </Fragment>
+
+  <Fragment set:html={bodyHtml} />
+
+  <script is:inline src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script is:inline src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script is:inline src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script is:inline set:html={scriptBody}></script>
+</Layout>

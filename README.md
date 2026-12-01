@@ -1,283 +1,72 @@
-# Sistema de Análisis Geoespacial de Delitos - CTM El Risco
+# Observatorio CTM El Risco
 
-## 📋 Descripción General
+Análisis geoespacial de incidentes delictivos en CTM El Risco, reconstruido en **Astro** (sitio estático). Cinco módulos de análisis — mapa de delitos, zonas de riesgo, hot spots, círculos de Burgess y base de datos — más la portada.
 
-Este proyecto es un **sistema integral de análisis geoespacial** que proporciona múltiples herramientas de visualización y análisis de datos delictivos en la zona de CTM El Risco. La aplicación ha evolucionado de un simple mapa de delitos a una plataforma completa con diferentes módulos especializados para el análisis criminológico y geográfico.
+La lógica de los mapas (Leaflet + Turf) se conserva tal cual del proyecto original; Astro aporta el build, el layout compartido y, sobre todo, el manejo de la key de CARTO fuera del repo.
 
-## 🏗️ Arquitectura del Sistema
+## Requisitos
 
-El sistema está organizado en módulos independientes, cada uno especializado en un tipo específico de análisis:
+- Node 18+ y npm.
 
-```
-📁 Sistema de Análisis Geoespacial/
-├── 📄 index.html                    # Módulo principal - Mapa interactivo con filtros avanzados
-├── 📁 zona_riesgo/                  # Análisis de zonas de riesgo con polígonos
-├── 📁 hot_spot/                     # Análisis de puntos calientes (Hot Spots)
-├── 📁 concentricos_burgues/         # Modelo de Burgess - Círculos concéntricos
-├── 📁 cartografia/                  # Visualización cartográfica básica
-├── 📁 ProcesamientoDatos/           # Scripts y datos procesados
-└── 📄 README.md                     # Documentación del sistema
-```
-
-## 🚀 Módulos del Sistema
-
-### 1. 🗺️ **Módulo Principal** (`index.html`)
-**Mapa interactivo con sistema de filtros avanzados**
-
-#### Características:
-- **Visualización de 2,800+ delitos** con datos reales georeferenciados
-- **Sistema de filtros inteligente** con chips interactivos
-- **Filtros por tipo de delito** con selección múltiple
-- **Filtros temporales** (año, mes, día de la semana, hora)
-- **Estadísticas en tiempo real** que se actualizan con los filtros
-- **Interfaz responsive** optimizada para móviles y desktop
-- **Mapa base OpenStreetMap** con controles de navegación
-
-#### Funcionalidades Avanzadas:
-- Filtrado maestro por categorías de delitos
-- Visualización de estadísticas dinámicas
-- Sistema de notificaciones para resultados de filtros
-- Optimización de rendimiento para grandes volúmenes de datos
-
-### 2. 🎯 **Módulo de Zonas de Riesgo** (`zona_riesgo/`)
-**Análisis territorial con polígonos de riesgo**
-
-#### Características:
-- **Polígonos de zonas** con diferentes niveles de riesgo
-- **Clasificación por intensidad** de actividad delictiva
-- **Filtros especializados** para análisis territorial
-- **Visualización por densidad** de delitos por zona
-- **Análisis comparativo** entre diferentes áreas
-
-#### Datos Incluidos:
-- Archivo `poligonos_zonas.js` con geometrías de zonas
-- Archivo `delitos.js` con datos procesados
-- Sistema de colores por nivel de riesgo
-
-### 3. 🔥 **Módulo Hot Spots** (`hot_spot/`)
-**Identificación de puntos calientes de actividad delictiva**
-
-#### Características:
-- **Análisis de concentración** de delitos por área
-- **Identificación automática** de puntos calientes
-- **Visualización por intensidad** con gradientes de color
-- **Análisis temporal** de evolución de hot spots
-- **Métricas de densidad** delictiva
-
-### 4. 🎯 **Módulo Círculos Concéntricos** (`concentricos_burgues/`)
-**Implementación del Modelo de Burgess para análisis urbano**
-
-#### Características:
-- **Modelo teórico de Burgess** aplicado a datos reales
-- **Círculos concéntricos** desde el centro urbano
-- **Análisis por distancia** del centro de la ciudad
-- **Comparación de patrones** delictivos por zona concéntrica
-- **Controles interactivos** para ajustar parámetros del modelo
-
-#### Funcionalidades:
-- Generación automática de círculos concéntricos
-- Análisis de distribución delictiva por anillo
-- Visualización de patrones urbanos
-- Controles para modificar radio y número de círculos
-
-### 5. 🗺️ **Módulo de Cartografía** (`cartografia/`)
-**Visualización cartográfica básica y polígonos**
-
-#### Características:
-- **Visualización simple** de polígonos geográficos
-- **Interfaz minimalista** para análisis básico
-- **Leyenda interactiva** con colores por zona
-- **Controles básicos** de navegación
-
-### 6. 🔧 **Módulo de Procesamiento** (`ProcesamientoDatos/`)
-**Scripts y herramientas para procesamiento de datos**
-
-#### Contenido:
-- **`index.py`**: Script de Python para conversión Excel → JSON
-- **`delitos.xlsx`**: Datos originales en formato Excel (2,800+ registros)
-- **`delitos.json`**: Datos en formato JSON sin procesar
-- **`delitos_procesados.json`**: Datos limpios y estructurados
-
-#### Funcionalidades del Script:
-- Conversión automática de Excel a JSON
-- Limpieza y estructuración de datos
-- Manejo de caracteres especiales
-- Extracción de campos relevantes (tipo, fecha, hora, coordenadas)
-
-## 📊 Datos del Sistema
-
-### Volumen de Información
-- **Total de delitos**: 2,800+ registros georeferenciados
-- **Tipos de delitos**: 17+ categorías diferentes
-- **Cobertura temporal**: Datos históricos con fechas y horas
-- **Precisión geográfica**: Coordenadas exactas (lat/lng)
-
-### Principales Tipos de Delitos
-| Tipo de Delito | Frecuencia | Análisis |
-|----------------|------------|----------|
-| Violencia Familiar | Alta | Patrón residencial |
-| Robo | Alta | Concentrado en zonas comerciales |
-| Amenazas | Media | Distribuido uniformemente |
-| Daño a la Propiedad | Media | Relacionado con vandalismo |
-| Fraude | Media | Concentrado en centros urbanos |
-| Otros | Variable | Patrones específicos por tipo |
-
-## 🛠️ Tecnologías Utilizadas
-
-### Frontend
-- **HTML5**: Estructura semántica y accesible
-- **CSS3**: Diseño moderno con gradientes y animaciones
-- **JavaScript ES6+**: Lógica avanzada y manipulación de datos
-- **Responsive Design**: Optimizado para todos los dispositivos
-
-### Librerías y APIs
-- **Leaflet 1.7.1**: Mapas interactivos de alto rendimiento
-- **Turf.js 6.0**: Análisis geoespacial y cálculos geométricos
-- **OpenStreetMap**: Tiles de mapa base gratuitos
-- **GeoJSON**: Formato estándar para datos geográficos
-
-### Backend/Procesamiento
-- **Python 3.x**: Scripts de procesamiento de datos
-- **Pandas**: Manipulación y análisis de datos
-- **JSON**: Formato de intercambio de datos
-
-## 🚀 Instalación y Configuración
-
-### Requisitos del Sistema
-- **Navegador moderno**: Chrome 80+, Firefox 75+, Safari 13+, Edge 80+
-- **Conexión a internet**: Para cargar librerías CDN y tiles de mapa
-- **Python 3.x**: Solo para procesamiento de datos (opcional)
-
-### Instalación Rápida
-1. **Clona o descarga** el repositorio completo
-2. **Abre cualquier módulo** directamente en el navegador:
-   - `index.html` - Módulo principal
-   - `zona_riesgo/index.html` - Análisis de zonas
-   - `hot_spot/index.html` - Puntos calientes
-   - `concentricos_burgues/index.html` - Modelo de Burgess
-   - `cartografia/index.html` - Cartografía básica
-
-### Configuración de Datos (Opcional)
-Si necesitas procesar nuevos datos:
+## Comandos
 
 ```bash
-cd ProcesamientoDatos/
-python index.py
+npm install        # instalar dependencias
+npm run dev        # servidor de desarrollo (http://localhost:4321)
+npm run build      # build de producción → dist/
+npm run preview    # servir el build localmente
 ```
 
-## 📱 Uso del Sistema
+> En PowerShell con la política de scripts restringida, usa `cmd /c "npm run dev"`.
 
-### Navegación Entre Módulos
-Cada módulo es independiente y se puede usar por separado según el tipo de análisis requerido:
+## La key de CARTO
 
-- **Análisis general**: Usar módulo principal
-- **Análisis territorial**: Usar módulo de zonas de riesgo
-- **Identificación de hot spots**: Usar módulo hot spots
-- **Análisis urbano teórico**: Usar módulo de círculos concéntricos
-- **Visualización simple**: Usar módulo de cartografía
+Los basemaps oscuros de CARTO ahora exigen una API key. **No está en el código.** Vive en una variable de entorno y se inyecta en el build.
 
-### Controles Comunes
-- **Zoom**: Rueda del mouse o controles táctiles
-- **Pan**: Arrastrar el mapa
-- **Información**: Clic en elementos para detalles
-- **Filtros**: Usar controles específicos de cada módulo
-- **Centrar**: Botón para volver a la vista completa
+1. Copia `.env.example` a `.env` y pon tu key:
 
-## 🔧 Configuración Avanzada
+   ```
+   PUBLIC_CARTO_KEY=cb1_tu_key_real
+   ```
 
-### Personalización de Datos
-Para actualizar los datos en cualquier módulo:
+2. En el código, cada módulo con mapa usa el placeholder `__CARTO_KEY__` dentro de la URL de las tiles (`src/scripts/*.js`). En build, la página `.astro` lo sustituye por el valor de `PUBLIC_CARTO_KEY`:
 
-1. **Modifica el archivo de datos** correspondiente
-2. **Mantén la estructura JSON** existente
-3. **Actualiza las coordenadas** si cambias la zona de estudio
+   ```astro
+   const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+   const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
+   ```
 
-### Personalización Visual
-- **Colores**: Modifica arrays de colores en cada módulo
-- **Estilos**: Edita las secciones CSS de cada archivo
-- **Tamaños**: Ajusta parámetros de círculos y polígonos
+3. **El `.env` está en `.gitignore`.** La key nunca se commitea. El repo solo tiene el placeholder.
 
-### Extensión del Sistema
-Para agregar nuevos módulos:
+### Importante sobre la key
 
-1. **Crea una nueva carpeta** con estructura similar
-2. **Incluye los archivos** HTML, CSS y JS necesarios
-3. **Mantén la consistencia** de diseño y funcionalidad
-4. **Documenta** las nuevas características
+- Un basemap es client-side: la key **siempre** acaba visible en el navegador (en las peticiones de red). Eso es inevitable y es el diseño normal de CARTO (son keys de frontend). Sacarla del repo evita que quede escrita en GitHub, no que el visitante la vea.
+- La única protección real es **restringir la key por dominio** en el dashboard de CARTO (dominios/referrers permitidos). Hazlo antes de publicar.
 
-## 📈 Características Técnicas Avanzadas
+## Deploy en Vercel
 
-### Optimización de Rendimiento
-- **Carga lazy** de datos grandes
-- **Clustering** automático para muchos puntos
-- **Debouncing** en filtros para mejor UX
-- **Caché** de cálculos geométricos complejos
+1. Importa el repo en Vercel. Detecta Astro solo → `astro build`, output `dist/`.
+2. En **Project Settings → Environment Variables** añade:
 
-### Algoritmos Implementados
-- **Distribución espacial** inteligente de elementos
-- **Cálculo de densidades** por área
-- **Análisis de proximidad** entre puntos
-- **Generación automática** de polígonos de riesgo
-- **Clustering** jerárquico para hot spots
+   ```
+   PUBLIC_CARTO_KEY = cb1_tu_key_real
+   ```
 
-### Compatibilidad y Accesibilidad
-- **Responsive design** para todos los dispositivos
-- **Controles táctiles** optimizados para móviles
-- **Navegación por teclado** en elementos interactivos
-- **Colores accesibles** con suficiente contraste
+   (para los entornos Production y Preview).
+3. Deploy. Vercel inyecta la variable en build y la key queda baked en el HTML servido, sin aparecer nunca en el repo.
 
-## 🤝 Contribuciones
+## Estructura
 
-### Cómo Contribuir
-1. **Fork** el repositorio
-2. **Crea una rama** para tu feature (`git checkout -b feature/nueva-funcionalidad`)
-3. **Desarrolla** siguiendo las convenciones del proyecto
-4. **Prueba** en diferentes dispositivos y navegadores
-5. **Commit** con mensajes descriptivos
-6. **Push** y crea un **Pull Request**
+```
+src/
+  layouts/Layout.astro      # <head> común: fuentes, meta, theme-color
+  pages/                    # una ruta por módulo (index, delitos, riesgo, hot-spot, burgess, datos)
+  partials/*.html           # HTML del cuerpo de cada página (topbar + contenido)
+  scripts/*.js              # lógica Leaflet/Turf de cada módulo (con placeholder __CARTO_KEY__)
+public/
+  theme.css                 # sistema de diseño compartido (dark analytics)
+  styles/*.css              # CSS propio de cada módulo (se carga antes de theme.css)
+  datos/                    # datos (delitos.js, poligonos_zonas.js)
+```
 
-### Áreas de Mejora
-- **Nuevos algoritmos** de análisis geoespacial
-- **Integración** con APIs de datos en tiempo real
-- **Exportación** de reportes y análisis
-- **Análisis predictivo** con machine learning
-- **Integración** con sistemas de información geográfica (SIG)
-
-## 📄 Licencia
-
-Este proyecto está bajo la **Licencia MIT**. Ver el archivo `LICENSE` para más detalles.
-
-## 📞 Contacto y Soporte
-
-Para preguntas, sugerencias o reportes de bugs:
-- **Issues**: Usa el sistema de issues del repositorio
-- **Documentación**: Consulta este README y comentarios en el código
-- **Contribuciones**: Sigue el proceso de Pull Requests
-
----
-
-## 🎯 Casos de Uso
-
-### Para Analistas de Seguridad
-- **Identificación** de patrones delictivos
-- **Análisis temporal** de tendencias
-- **Evaluación** de efectividad de medidas de seguridad
-
-### Para Planificadores Urbanos
-- **Análisis** de distribución espacial del crimen
-- **Identificación** de zonas que requieren intervención
-- **Planificación** de recursos de seguridad
-
-### Para Investigadores
-- **Validación** de teorías criminológicas
-- **Análisis** de patrones urbanos
-- **Generación** de hipótesis para investigación
-
-### Para Autoridades Locales
-- **Toma de decisiones** basada en datos
-- **Asignación** eficiente de recursos
-- **Comunicación** efectiva con la comunidad
-
----
-
-**Nota**: Este sistema es una herramienta de análisis con fines informativos, educativos y de investigación. Los datos mostrados corresponden a registros reales de delitos en la zona de CTM El Risco y deben ser utilizados de manera responsable y ética.
+Los `<script>` se emiten como `is:inline` para preservar los handlers globales (`onclick`) y la lógica imperativa del original sin reescribirla.

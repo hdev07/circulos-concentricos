@@ -1,0 +1,110 @@
+<header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Observatorio CTM El Risco — inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>Observatorio</strong>
+          <small>CTM El Risco</small>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Módulos">
+        <a href="/delitos/">Mapa</a>
+        <a href="/riesgo/">Riesgo</a>
+        <a href="/hot-spot/">Hot spots</a>
+        <a href="/burgess/" class="is-active">Burgess</a>
+        <a href="/datos/">Datos</a>
+      </nav>
+
+      <a class="topbar-cta" href="/">← Panel</a>
+    </div>
+  </header>
+
+  <div class="container" role="main">
+    <!-- Header con título -->
+    <div class="header">
+      <p class="eyebrow">Módulo 04 · Modelo urbano</p>
+      <h1>Círculos Concéntricos de Burgess</h1>
+      <p class="subtitle">CTM El Risco - Teoría Urbana de Ernest Burgess (5 Niveles)</p>
+      <h2 class="sr-only">Filtros y controles</h2>
+
+      <!-- Información del modelo -->
+      <div class="modelo-info">
+        <h3>Modelo Teórico de Ernest Burgess (1925)</h3>
+        <p>
+          Teoría de desarrollo urbano que describe la ciudad como una serie de círculos concéntricos,
+          cada uno con características socioeconómicas y funcionales específicas.
+        </p>
+      </div>
+
+      <!-- Controles del modelo -->
+      <div class="controles-burgess">
+        <div class="control-grupo">
+          <h3>Visualización</h3>
+          <select aria-label="Visualización" id="modo-burgess">
+            <option value="teorico">Modelo Teórico Puro</option>
+            <option value="adaptado">Adaptado a El Risco</option>
+          </select>
+        </div>
+
+        <div class="control-grupo">
+          <h3>Escala de Radios</h3>
+          <select aria-label="Escala de Radios" id="escala-radios">
+            <option value="proporcional">Proporcional</option>
+            <option value="uniforme">Uniforme</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="botones-container">
+        <button class="btn btn-primary" id="btn-generar-modelo">Generar Modelo</button>
+        <button class="btn btn-secondary" id="btn-reset-modelo">Resetear</button>
+      </div>
+    </div>
+
+    <!-- Container del mapa -->
+    <div class="mapa-container">
+      <div class="mapa-header">
+        <h2 class="mapa-title">Lienzo interactivo</h2>
+        <div class="controles-mapa">
+          <button class="control-btn" id="btn-centrar">Centrar</button>
+          <button class="control-btn" id="btn-cambiar-mapa">Cambiar Mapa</button>
+          <button class="control-btn activo" id="btn-toggle-etiquetas">Etiquetas</button>
+          <button class="control-btn" id="btn-toggle-estadisticas">Estadísticas</button>
+          <button class="control-btn" id="btn-toggle-leyenda">Leyenda</button>
+          <button class="control-btn" id="btn-exportar-imagen">Exportar</button>
+        </div>
+      </div>
+
+      <div id="map"></div>
+
+      <!-- Estadísticas flotantes -->
+      <div class="estadisticas" id="estadisticas" style="display: none;">
+        <h3>Modelo de Burgess</h3>
+        <div class="stat-item">
+          <span>Niveles:</span>
+          <span class="stat-number" id="niveles-burgess">5</span>
+        </div>
+        <div class="stat-item">
+          <span>Radio máximo:</span>
+          <span class="stat-number" id="radio-maximo">0m</span>
+        </div>
+        <div class="stat-item">
+          <span>Área total:</span>
+          <span class="stat-number" id="area-total">0 ha</span>
+        </div>
+        <div class="stat-item">
+          <span>Modelo:</span>
+          <span class="stat-number" id="tipo-modelo">Teórico</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <h3>Cargando mapa...</h3>
+    <div class="spinner"></div>
+    <p>Preparando modelo de Burgess</p>
+  </div>

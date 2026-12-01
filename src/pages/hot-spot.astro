@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import bodyHtml from '../partials/hot-spot.html?raw';
+import pageJsRaw from '../scripts/hot-spot.js?raw';
+
+const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
+---
+
+<Layout title={"Hot Spots — Observatorio CTM El Risco"} description={"Identificación automática de puntos calientes de actividad delictiva mediante radios de 50 metros y análisis de densidad espacial."}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="/styles/hot-spot.css" />
+    <link rel="stylesheet" href="/theme.css" />
+  </Fragment>
+
+  <Fragment set:html={bodyHtml} />
+
+  <script is:inline src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script is:inline src="/datos/delitos.js"></script>
+  <script is:inline set:html={scriptBody}></script>
+</Layout>

@@ -1,0 +1,395 @@
+<a class="skip-link" href="#modulos">Saltar a los módulos</a>
+
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Observatorio CTM El Risco — inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>Observatorio</strong>
+          <small>CTM El Risco</small>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Navegación principal">
+        <a href="#modulos">Módulos</a>
+        <a href="#metodologia">Metodología</a>
+        <a href="/datos/">Base de datos</a>
+      </nav>
+
+      <a class="topbar-cta" href="/delitos/">
+        <span class="status-dot" aria-hidden="true"></span>
+        Sistema activo
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-eyebrow">
+              <span class="status-dot" aria-hidden="true"></span>
+              Observatorio geoespacial · Ciudad de México
+            </div>
+
+            <h1 id="hero-title">
+              El delito tiene geografía.<br>
+              Aprende a <em>leerla</em>.
+            </h1>
+
+            <p class="hero-sub">
+              Cinco módulos de análisis geoespacial sobre <strong>400 incidentes registrados</strong> en
+              CTM El Risco: mapas interactivos, modelos urbanos y zonas de riesgo para decidir con
+              evidencia, no con intuición.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn-lg btn-solid" href="/delitos/">
+                Abrir mapa interactivo
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+              <a class="btn-lg btn-ghost" href="#metodologia">Ver metodología</a>
+            </div>
+
+            <p class="hero-note">
+              <span class="status-dot" aria-hidden="true"></span>
+              Datos 2021–2025 · Registro georreferenciado al 100%
+            </p>
+          </div>
+
+          <!-- Visualización -->
+          <div class="radar" aria-hidden="true">
+            <div class="radar-glow"></div>
+            <div class="radar-sweep"></div>
+
+            <svg class="radar-svg" viewBox="0 0 520 520" role="presentation">
+              <defs>
+                <radialGradient id="coreFade" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#E4C689" stop-opacity="0.28"></stop>
+                  <stop offset="100%" stop-color="#E4C689" stop-opacity="0"></stop>
+                </radialGradient>
+              </defs>
+
+              <circle cx="260" cy="260" r="238" class="ring"></circle>
+              <circle cx="260" cy="260" r="196" class="ring"></circle>
+              <circle cx="260" cy="260" r="154" class="ring ring-major"></circle>
+              <circle cx="260" cy="260" r="112" class="ring"></circle>
+              <circle cx="260" cy="260" r="72" class="ring ring-major"></circle>
+              <circle cx="260" cy="260" r="34" class="ring ring-core"></circle>
+
+              <line x1="260" y1="12" x2="260" y2="508" class="axis"></line>
+              <line x1="12" y1="260" x2="508" y2="260" class="axis"></line>
+
+              <circle cx="260" cy="260" r="72" fill="url(#coreFade)"></circle>
+              <circle cx="260" cy="260" r="3.5" fill="#E4C689"></circle>
+
+              <!-- Marcas cardinales -->
+              <line x1="256" y1="14" x2="264" y2="14" class="tick"></line>
+              <line x1="256" y1="506" x2="264" y2="506" class="tick"></line>
+              <line x1="14" y1="256" x2="14" y2="264" class="tick"></line>
+              <line x1="506" y1="256" x2="506" y2="264" class="tick"></line>
+
+              <!-- Incidentes -->
+              <g>
+                <circle cx="332" cy="182" r="4.5" fill="#FF6B6B" class="plot"></circle>
+                <circle cx="352" cy="168" r="3" fill="#FF6B6B" class="plot plot--alt"></circle>
+                <circle cx="196" cy="204" r="3.5" fill="#F5B85C" class="plot plot--slow"></circle>
+                <circle cx="158" cy="292" r="3" fill="#F5B85C" class="plot plot--alt"></circle>
+                <circle cx="226" cy="356" r="4" fill="#7DA9FF" class="plot"></circle>
+                <circle cx="318" cy="330" r="3" fill="#7DA9FF" class="plot plot--slow"></circle>
+                <circle cx="390" cy="270" r="3.5" fill="#4ADE80" class="plot plot--alt"></circle>
+                <circle cx="282" cy="132" r="3" fill="#F5B85C" class="plot"></circle>
+                <circle cx="118" cy="196" r="2.5" fill="#7DA9FF" class="plot plot--slow"></circle>
+                <circle cx="424" cy="352" r="2.5" fill="#FF6B6B" class="plot"></circle>
+              </g>
+
+              <!-- Radio del centro -->
+              <line x1="260" y1="260" x2="352" y2="168" stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="3 4"></line>
+            </svg>
+
+            <span class="radar-label radar-label--n">N</span>
+            <span class="radar-label radar-label--s">S</span>
+            <span class="radar-label radar-label--w">O</span>
+            <span class="radar-label radar-label--e">E</span>
+
+            <div class="radar-tag radar-tag--a">
+              <span class="pip" style="background:#FF6B6B;box-shadow:0 0 8px #FF6B6B"></span>
+              Riesgo alto · <b>412</b>
+            </div>
+            <div class="radar-tag radar-tag--b">
+              <span class="pip" style="background:#F5B85C;box-shadow:0 0 8px #F5B85C"></span>
+              Riesgo medio · <b>968</b>
+            </div>
+            <div class="radar-tag radar-tag--c">
+              <span class="pip" style="background:#7DA9FF;box-shadow:0 0 8px #7DA9FF"></span>
+              Centro urbano
+            </div>
+          </div>
+        </div>
+
+        <!-- Métricas -->
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-value num">400</span>
+            <span class="metric-label">Incidentes</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value num">30</span>
+            <span class="metric-label">Tipologías</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value num">5</span>
+            <span class="metric-label">Módulos</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value num">2021–2025</span>
+            <span class="metric-label">Cobertura temporal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Módulos -->
+    <section class="section" id="modulos" aria-labelledby="mod-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Instrumentos</div>
+            <h2 id="mod-title">Cinco formas de mirar el mismo territorio</h2>
+          </div>
+          <p>
+            Cada módulo responde una pregunta distinta. Empieza por el mapa general y profundiza
+            según la decisión que necesites tomar.
+          </p>
+        </div>
+
+        <div class="modules">
+          <!-- 01 -->
+          <a class="module module--wide" href="/delitos/">
+            <div class="module-top">
+              <span class="module-index">01 · Mapa base</span>
+              <span class="module-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+                  <line x1="9" y1="3" x2="9" y2="18"></line>
+                  <line x1="15" y1="6" x2="15" y2="21"></line>
+                </svg>
+              </span>
+            </div>
+            <h3>Mapa interactivo de delitos</h3>
+            <p>
+              Los 381 incidentes que caen dentro del polígono de la colonia, con filtros por
+              tipología y año. Puntos, concentración y exportación de la vista en un solo lienzo.
+            </p>
+            <div class="module-foot">
+              <span class="module-meta">381 puntos · 29 tipologías · export</span>
+              <span class="module-go">Explorar →</span>
+            </div>
+          </a>
+
+          <!-- 02 -->
+          <a class="module module--wide" href="/riesgo/">
+            <div class="module-top">
+              <span class="module-index">02 · Territorio</span>
+              <span class="module-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2 2 8v8l10 6 10-6V8z"></path>
+                  <path d="M12 22V12"></path>
+                  <path d="M2 8l10 4 10-4"></path>
+                </svg>
+              </span>
+            </div>
+            <h3>Zonas de riesgo</h3>
+            <p>
+              Polígonos territoriales clasificados por intensidad delictiva, con zonas cercanas y
+              comparación de densidad entre áreas.
+            </p>
+            <div class="module-foot">
+              <span class="module-meta">42 polígonos · análisis de densidad</span>
+              <span class="module-go">Analizar →</span>
+            </div>
+          </a>
+
+          <!-- 03 -->
+          <a class="module" href="/hot-spot/">
+            <div class="module-top">
+              <span class="module-index">03 · Densidad</span>
+              <span class="module-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="2.4"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+              </span>
+            </div>
+            <h3>Hot spots</h3>
+            <p>
+              Identificación automática de puntos calientes mediante radios de 50 m y análisis de
+              concentración espacial.
+            </p>
+            <div class="module-foot">
+              <span class="module-meta">20 hotspots · radios de 50 m</span>
+              <span class="module-go">Ver →</span>
+            </div>
+          </a>
+
+          <!-- 04 -->
+          <a class="module" href="/burgess/">
+            <div class="module-top">
+              <span class="module-index">04 · Modelo</span>
+              <span class="module-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6.2"></circle>
+                  <circle cx="12" cy="12" r="2.2"></circle>
+                </svg>
+              </span>
+            </div>
+            <h3>Círculos de Burgess</h3>
+            <p>
+              El modelo urbano de 1925 aplicado a El Risco: anillos concéntricos y lectura por
+              distancia al centro.
+            </p>
+            <div class="module-foot">
+              <span class="module-meta">5 anillos</span>
+              <span class="module-go">Ver →</span>
+            </div>
+          </a>
+
+          <!-- 05 -->
+          <a class="module" href="/datos/">
+            <div class="module-top">
+              <span class="module-index">05 · Fuente</span>
+              <span class="module-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                  <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path>
+                  <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path>
+                </svg>
+              </span>
+            </div>
+            <h3>Base de datos</h3>
+            <p>
+              El registro fuente, incidente por incidente: tipo, fecha, hora y coordenadas
+              verificables.
+            </p>
+            <div class="module-foot">
+              <span class="module-meta">400 registros</span>
+              <span class="module-go">Ver →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metodología -->
+    <section class="section" id="metodologia" aria-labelledby="met-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Metodología</div>
+            <h2 id="met-title">De registros sueltos a decisiones defendibles</h2>
+          </div>
+          <p>
+            El sistema no inventa conclusiones: cruza datos georreferenciados con modelos
+            criminológicos conocidos para hacer visible lo que un listado no muestra.
+          </p>
+        </div>
+
+        <div class="method">
+          <div class="method-step">
+            <span class="method-line" aria-hidden="true"></span>
+            <h3>Datos verificables</h3>
+            <p>
+              400 incidentes con fecha, hora y coordenadas exactas. Cada punto del mapa proviene
+              del registro original; nada se estima a mano.
+            </p>
+          </div>
+          <div class="method-step">
+            <span class="method-line" aria-hidden="true"></span>
+            <h3>Modelos espaciales</h3>
+            <p>
+              Densidad, polígonos de riesgo y anillos concéntricos de Burgess calculados con Turf.js
+              sobre la geometría real de la colonia.
+            </p>
+          </div>
+          <div class="method-step">
+            <span class="method-line" aria-hidden="true"></span>
+            <h3>Lectura para decidir</h3>
+            <p>
+              Cada capa responde una pregunta concreta: dónde concentrar recursos, qué calles
+              priorizar y cómo evoluciona el patrón en el tiempo.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cierre -->
+    <div class="wrap">
+      <section class="closing" aria-labelledby="closing-title">
+        <div>
+          <h2 id="closing-title">Empieza por el mapa completo</h2>
+          <p>
+            Abre el módulo principal, filtra por tipología y año, y desde ahí baja al nivel de
+            territorio que necesites.
+          </p>
+        </div>
+        <a class="btn-lg btn-solid" href="/delitos/">
+          Abrir el observatorio
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text">
+              <strong>Observatorio</strong>
+              <small>CTM El Risco</small>
+            </span>
+          </a>
+          <p>
+            Herramienta de análisis geoespacial con fines informativos, educativos y de
+            investigación. Los datos corresponden a registros reales de la zona de CTM El Risco y
+            deben usarse de forma responsable y ética.
+          </p>
+        </div>
+
+        <div>
+          <nav class="footer-links" aria-label="Módulos del sistema">
+            <a href="/delitos/">Mapa de delitos</a>
+            <a href="/riesgo/">Zonas de riesgo</a>
+            <a href="/hot-spot/">Hot spots</a>
+            <a href="/burgess/">Burgess</a>
+            <a href="/datos/">Base de datos</a>
+          </nav>
+          <div class="footer-stack">
+            <span class="chip-static">Leaflet 1.7</span>
+            <span class="chip-static">Turf.js 6</span>
+            <span class="chip-static">OpenStreetMap</span>
+            <span class="chip-static">HTML · CSS · JS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="copyright">
+        <span>© 2026 Observatorio CTM El Risco</span>
+        <span>Sistema de análisis geoespacial · v2.0</span>
+      </div>
+    </div>
+  </footer>

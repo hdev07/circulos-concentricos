@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import bodyHtml from '../partials/riesgo.html?raw';
+import pageJsRaw from '../scripts/riesgo.js?raw';
+
+const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
+---
+
+<Layout title={"Zonas de Riesgo — Observatorio CTM El Risco"} description={"Polígonos territoriales clasificados por intensidad delictiva, zonas cercanas y análisis de densidad en CTM El Risco."}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="/styles/riesgo.css" />
+    <link rel="stylesheet" href="/theme.css" />
+  </Fragment>
+
+  <Fragment set:html={bodyHtml} />
+
+  <script is:inline src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script is:inline src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script is:inline src="/datos/delitos.js"></script>
+  <script is:inline src="/datos/poligonos_zonas.js"></script>
+  <script is:inline set:html={scriptBody}></script>
+</Layout>

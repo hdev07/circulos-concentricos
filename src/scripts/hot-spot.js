@@ -1,602 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mapa de Polígonos - CTM El Risco</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    body {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      padding: 0;
-    }
-
-    .container {
-      max-width: none;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .header {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      margin: 0 auto 20px auto;
-      text-align: center;
-    }
-
-    .header h1 {
-      color: #2c3e50;
-      font-size: 2.2rem;
-      margin-bottom: 5px;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      color: #7f8c8d;
-      font-size: 1rem;
-      margin-bottom: 12px;
-    }
-
-    .mapa-container {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      position: relative;
-      margin: 0 -20px;
-      border-radius: 0;
-    }
-
-    .mapa-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .mapa-title {
-      color: #2c3e50;
-      font-size: 1.8rem;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .controles-mapa {
-      display: flex;
-      gap: 10px;
-    }
-
-    .control-btn {
-      padding: 10px 15px;
-      background: #f8f9fa;
-      border: 2px solid #e9ecef;
-      border-radius: 15px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      color: #495057;
-    }
-
-    .control-btn:hover {
-      background: #667eea;
-      color: white;
-      border-color: #667eea;
-      transform: translateY(-1px);
-    }
-
-    #map {
-      height: 80vh;
-      width: 100%;
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    }
-
-    .leyenda {
-      position: absolute;
-      bottom: 20px;
-      left: 20px;
-      padding: 15px;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 15px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      width: 280px;
-      backdrop-filter: blur(5px);
-      font-size: 0.9rem;
-      z-index: 1000;
-    }
-
-    .leyenda h4 {
-      margin: 0 0 15px;
-      font-size: 1.1rem;
-      color: #2c3e50;
-      border-bottom: 2px solid #667eea;
-      padding-bottom: 8px;
-      text-align: center;
-    }
-
-    .leyenda-item {
-      display: flex;
-      align-items: center;
-      margin-bottom: 8px;
-      padding: 5px;
-      border-radius: 8px;
-      transition: background 0.2s ease;
-    }
-
-    .leyenda-item:hover {
-      background: #f8f9fa;
-    }
-
-    .color-box {
-      width: 20px;
-      height: 20px;
-      margin-right: 10px;
-      border-radius: 4px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      flex-shrink: 0;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .container {
-        padding: 10px;
-      }
-
-      .header {
-        padding: 15px;
-        margin-bottom: 15px;
-      }
-
-      .header h1 {
-        font-size: 1.8rem;
-      }
-
-      .mapa-container {
-        margin: 0 -10px;
-        padding: 15px;
-      }
-
-      .mapa-header {
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .mapa-title {
-        font-size: 1.4rem;
-        text-align: center;
-      }
-
-      .controles-mapa {
-        justify-content: center;
-        flex-wrap: wrap;
-      }
-
-      .control-btn {
-        padding: 8px 12px;
-        font-size: 0.8rem;
-      }
-
-      #map {
-        height: 70vh;
-      }
-
-      .leyenda {
-        position: fixed;
-        bottom: 10px;
-        left: 10px;
-        right: 10px;
-        width: auto;
-        max-width: 300px;
-        margin: 0 auto;
-      }
-    }
-
-    .filtros-container {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 20px;
-      margin-bottom: 10px;
-    }
-
-    .filtro-card {
-      background: #f8f9fa;
-      border-radius: 10px;
-      padding: 15px;
-      border: 2px solid #e9ecef;
-      transition: all 0.3s ease;
-    }
-
-    .filtro-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      border-color: #667eea;
-    }
-
-    .filtro-card h3 {
-      color: #2c3e50;
-      font-size: 1rem;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .filtro-card select {
-      width: 100%;
-      padding: 8px;
-      border: 2px solid #e9ecef;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      background: white;
-      transition: border-color 0.3s ease;
-    }
-
-    .filtro-card select:focus {
-      outline: none;
-      border-color: #667eea;
-    }
-
-    /* Estilos para la nueva columna de tipos de delito */
-    .filtro-tipos-delito {
-      flex: 2;
-    }
-
-    .tipos-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-height: 200px;
-      overflow-y: auto;
-      padding: 10px;
-      background: white;
-      border-radius: 8px;
-      border: 2px solid #e9ecef;
-    }
-
-    /* Estilos para los chips */
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      background: #f8f9fa;
-      border: 2px solid #e9ecef;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      user-select: none;
-      min-height: 36px;
-    }
-
-    .chip:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .chip.activo {
-      background: linear-gradient(45deg, #667eea, #764ba2);
-      color: white;
-      border-color: #667eea;
-    }
-
-    .chip.maestro {
-      background: rgba(102, 126, 234, 0.1);
-      border-color: #667eea;
-      font-weight: bold;
-      color: #2c3e50;
-      margin-bottom: 8px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .chip.maestro.activo {
-      background: #667eea;
-      color: white;
-    }
-
-    /* Estilos para la columna de otros filtros */
-    .filtro-otros {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    .filtro-grupo {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .filtro-grupo h3 {
-      color: #2c3e50;
-      font-size: 1rem;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .filtro-grupo select {
-      width: 100%;
-      padding: 10px;
-      border: 2px solid #e9ecef;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: white;
-      transition: border-color 0.3s ease;
-    }
-
-    .filtro-grupo select:focus {
-      outline: none;
-      border-color: #667eea;
-    }
-
-    .botones-container {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-
-    .btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(45deg, #667eea, #764ba2);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-    }
-
-    .btn-secondary {
-      background: #6c757d;
-      color: white;
-    }
-
-    .btn-secondary:hover {
-      background: #5a6268;
-      transform: translateY(-2px);
-    }
-
-    .resultados-filtro {
-      background: #e3f2fd;
-      border: 1px solid #2196f3;
-      border-radius: 8px;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 0.9rem;
-    }
-
-    .resultados-filtro h4 {
-      margin: 0 0 8px 0;
-      color: #1976d2;
-      font-size: 1rem;
-    }
-
-    .estadisticas {
-      position: absolute;
-      top: 90px;
-      right: 30px;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      z-index: 1000;
-      min-width: 220px;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .estadisticas h4 {
-      color: #2c3e50;
-      margin: 0 0 15px 0;
-      font-size: 1.2rem;
-      text-align: center;
-      border-bottom: 2px solid #667eea;
-      padding-bottom: 8px;
-    }
-
-    .stat-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding: 8px;
-      background: rgba(102, 126, 234, 0.1);
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-
-    .stat-number {
-      font-weight: bold;
-      color: #667eea;
-      font-size: 1.1rem;
-    }
-
-    /* Botón de regreso al índice principal */
-    .back-button {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      background: rgba(255, 255, 255, 0.95);
-      border: none;
-      border-radius: 50px;
-      padding: 12px 20px;
-      cursor: pointer;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      transition: all 0.3s ease;
-      z-index: 1000;
-      backdrop-filter: blur(10px);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #2c3e50;
-      border: 2px solid rgba(102, 126, 234, 0.2);
-    }
-
-    .back-button:hover {
-      background: white;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      border-color: #667eea;
-      color: #667eea;
-    }
-
-    @media (max-width: 768px) {
-      .back-button {
-        position: relative;
-        top: auto;
-        left: auto;
-        margin-bottom: 15px;
-        width: 100%;
-        text-align: center;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Botón de regreso al índice principal -->
-  <button class="back-button" onclick="window.location.href='../index.html'">
-    ← Volver al Índice Principal
-  </button>
-
-  <div class="container">
-    <!-- Header con título -->
-    <div class="header">
-      <h1>🗺️ Mapa de Hot Spots</h1>
-      <p class="subtitle">CTM El Risco - Análisis de zonas de seguridad con círculos de 50m</p>
-
-      <!-- Filtros principales -->
-      <div class="filtros-container">
-        <div class="filtro-card filtro-tipos-delito">
-          <h3>📊 Tipos de Delito</h3>
-          <div class="tipos-chips" id="tipos-delito">
-            <!-- Se llenarán dinámicamente como chips -->
-          </div>
-        </div>
-
-        <div class="filtro-card filtro-otros">
-          <div class="filtro-grupo">
-            <h3>🗓️ Año</h3>
-            <select id="filtro-ano">
-              <option value="">Todos los años</option>
-              <!-- Se llenarán dinámicamente -->
-            </select>
-          </div>
-
-          <div class="filtro-grupo">
-            <h3>📈 Nivel de Análisis</h3>
-            <select id="nivel-analisis">
-              <option value="1">🟢 Mostrar todos los hot spots</option>
-              <option value="2">🟡 Hot spots con delitos</option>
-              <option value="3">🟠 Hot spots de riesgo moderado+</option>
-              <option value="4">🔴 Hot spots de alto riesgo+</option>
-              <option value="5">⚫ Solo hot spots muy peligrosos</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Botones de acción -->
-      <div class="botones-container">
-        <button class="btn btn-primary" id="btn-aplicar-filtros">
-          🔍 Aplicar Filtros
-        </button>
-        <button class="btn btn-secondary" id="btn-limpiar-filtros">
-          🧹 Limpiar Filtros
-        </button>
-      </div>
-
-      <!-- Resultados de filtros -->
-      <div class="resultados-filtro" id="resultados-filtro" style="display: none;">
-        <!-- Se mostrará información de los filtros aplicados -->
-      </div>
-    </div>
-
-    <!-- Container del mapa -->
-    <div class="mapa-container">
-      <div class="mapa-header">
-        <h2 class="mapa-title">🏘️ Mapa Interactivo</h2>
-        <div class="controles-mapa">
-          <button class="control-btn" id="btn-centrar">🎯 Centrar</button>
-          <button class="control-btn" id="btn-cambiar-mapa">🗺️ Cambiar Mapa</button>
-          <button class="control-btn" id="btn-toggle-leyenda">🔍 Leyenda</button>
-          <button class="control-btn" id="btn-toggle-circulos">🎯 Hot Spots</button>
-          <button class="control-btn" id="btn-toggle-estadisticas">📊 Estadísticas</button>
-        </div>
-      </div>
-
-      <div id="map"></div>
-
-      <!-- Estadísticas flotantes -->
-      <div class="estadisticas" id="estadisticas" style="display: none;">
-        <h4>📊 Estadísticas</h4>
-        <div class="stat-item">
-          <span>Total delitos:</span>
-          <span class="stat-number" id="total-delitos-num">0</span>
-        </div>
-        <div class="stat-item">
-          <span>Hot spots:</span>
-          <span class="stat-number" id="hotspots-num">10</span>
-        </div>
-        <div class="stat-item">
-          <span>Filtrados:</span>
-          <span class="stat-number" id="delitos-filtrados">0</span>
-        </div>
-        <div class="stat-item">
-          <span>Zonas seguras:</span>
-          <span class="stat-number" id="zonas-seguras">0</span>
-        </div>
-      </div>
-
-      <!-- Leyenda -->
-      <div class="leyenda" id="leyenda">
-        <h4>📍 Leyenda</h4>
-        <div class="leyenda-item">
-          <div class="color-box" style="background-color: rgba(102, 126, 234, 0.3); border-color: #667eea;"></div>
-          <span>CTM El Risco</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-  <script src="../datos/delitos.js"></script>
-  <script>
-    // Variables globales
+// Variables globales
     let map;
-    let currentMapType = 'osm';
+    let currentMapType = 'dark';
     let poligonoLayer;
     let circulos = [];
     let mostrandoCirculos = true;
@@ -641,6 +45,12 @@
 
     // Configuración de mapas base
     const mapLayers = {
+      dark: {
+        layer: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=__CARTO_KEY__', {
+          attribution: '© OpenStreetMap © CARTO'
+        }),
+        name: 'Carto Oscuro'
+      },
       osm: {
         layer: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap contributors'
@@ -909,14 +319,14 @@
 
         const popupContent = `
           <div style="text-align: center; padding: 12px; min-width: 240px;">
-            <h3 style="margin: 0 0 10px 0; color: #2c3e50;">
-              🎯 Hot Spot #${hotSpot.numero}
-            </h3>
+            <h3 style="margin: 0 0 10px 0; color: var(--text);">
+               Hot Spot #${hotSpot.numero}
+</h3>
             <div style="background: ${color}; color: white; padding: 10px; border-radius: 8px; margin-bottom: 12px;">
               <strong>${riesgo.emoji} ${riesgo.nivel}</strong><br>
               <span style="font-size: 1.1rem;">${hotSpot.cantidad} delitos en 50m de radio</span>
             </div>
-            <div style="text-align: left; font-size: 0.9rem; background: #f8f9fa; padding: 10px; border-radius: 6px;">
+            <div style="text-align: left; font-size: 0.9rem; background: rgba(255,255,255,0.05); color: var(--text-2); padding: 10px; border-radius: 6px;">
               <strong>📍 Cobertura:</strong><br>
               Radio de 50 metros (${hotSpot.id})
               <br><br>
@@ -953,17 +363,17 @@
       const leyenda = document.getElementById('leyenda');
 
       let contenidoLeyenda = `
-        <h4>📍 Leyenda</h4>
+        <h3>Leyenda</h3>
         <div class="leyenda-item">
-          <div class="color-box" style="background-color: rgba(102, 126, 234, 0.3); border-color: #667eea;"></div>
+          <div class="color-box" style="background-color: rgba(125, 169, 255, 0.3); border-color: #7DA9FF;"></div>
           <span>CTM El Risco</span>
         </div>
       `;
 
       if (mostrandoCirculos && hotSpots.length > 0) {
         contenidoLeyenda += `
-          <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
-            <h5 style="margin: 0 0 10px 0;">🎯 Hot Spots (Radio: 50m)</h5>
+          <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.10); padding-top: 10px;">
+            <h4 style="margin: 0 0 10px 0;">Hot Spots (Radio: 50m)</h4>
         `;
 
         // Niveles de riesgo actualizados para 50m
@@ -991,7 +401,7 @@
         const hotSpotsSeguras = hotSpots.filter(hs => hs.cantidad === 0).length;
 
         contenidoLeyenda += `
-          <div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid #eee; font-size: 0.8rem; color: #666;">
+          <div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.10); font-size: 0.8rem; color: var(--text-2);">
             <strong>📊 Estadísticas:</strong><br>
             • Total de delitos: ${totalDelitos}<br>
             ${hotSpotMasPeligroso ? `• Hot Spot más peligroso: #${hotSpotMasPeligroso.numero} (${hotSpotMasPeligroso.cantidad} delitos)<br>` : ''}
@@ -1038,10 +448,10 @@
     // Agregar polígono al mapa
     function addPolygon() {
       const style = {
-        fillColor: '#667eea',
+        fillColor: '#7DA9FF',
         weight: 3,
         opacity: 1,
-        color: '#667eea',
+        color: '#7DA9FF',
         fillOpacity: 0.3
       };
 
@@ -1051,7 +461,7 @@
           if (feature.properties && feature.properties.name) {
             layer.bindPopup(`
               <div style="text-align: center; padding: 10px;">
-                <h3 style="margin: 0 0 10px 0; color: #2c3e50;">${feature.properties.name}</h3>
+                <h3 style="margin: 0 0 10px 0; color: var(--text);">${feature.properties.name}</h3>
                 <p style="margin: 0; color: #7f8c8d;">${feature.properties.description}</p>
               </div>
             `);
@@ -1120,9 +530,9 @@
           // Actualizar leyenda sin círculos
           const leyenda = document.getElementById('leyenda');
           leyenda.innerHTML = `
-            <h4>📍 Leyenda</h4>
+            <h3>Leyenda</h3>
             <div class="leyenda-item">
-              <div class="color-box" style="background-color: rgba(102, 126, 234, 0.3); border-color: #667eea;"></div>
+              <div class="color-box" style="background-color: rgba(125, 169, 255, 0.3); border-color: #7DA9FF;"></div>
               <span>CTM El Risco</span>
             </div>
           `;
@@ -1226,9 +636,6 @@
       const chipLimpiar = document.createElement('div');
       chipLimpiar.className = 'chip limpiar';
       chipLimpiar.innerHTML = '🧹 Resetear Todo';
-      chipLimpiar.style.background = '#e74c3c';
-      chipLimpiar.style.color = 'white';
-      chipLimpiar.style.borderColor = '#e74c3c';
       chipLimpiar.style.marginBottom = '8px';
       chipLimpiar.style.width = '100%';
       chipLimpiar.style.justifyContent = 'center';
@@ -1416,7 +823,7 @@
       if (filtrosActivos.tiposDelito.length > 0 || filtrosActivos.ano || filtrosActivos.nivelAnalisis > 1) {
         resultadosDiv.style.display = 'block';
         resultadosDiv.innerHTML = `
-          <h4>🔍 Filtros Aplicados</h4>
+          <h3>Filtros Aplicados</h3>
           <p><strong>Delitos mostrados:</strong> ${totalFiltrado} de ${totalOriginal} totales</p>
           ${filtrosActivos.tiposDelito.length > 0 ? `<p><strong>Tipos:</strong> ${filtrosActivos.tiposDelito.join(', ')}</p>` : ''}
           ${filtrosActivos.ano ? `<p><strong>Año:</strong> ${filtrosActivos.ano}</p>` : ''}
@@ -1432,7 +839,3 @@
       document.getElementById('total-delitos-num').textContent = delitosOriginales.length;
       document.getElementById('delitos-filtrados').textContent = delitosData.length;
     }
-  </script>
-</body>
-
-</html>

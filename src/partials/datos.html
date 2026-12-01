@@ -1,0 +1,106 @@
+<header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Observatorio CTM El Risco — inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>Observatorio</strong>
+          <small>CTM El Risco</small>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Módulos">
+        <a href="/delitos/">Mapa</a>
+        <a href="/riesgo/">Riesgo</a>
+        <a href="/hot-spot/">Hot spots</a>
+        <a href="/burgess/">Burgess</a>
+        <a href="/datos/" class="is-active">Datos</a>
+      </nav>
+
+      <a class="topbar-cta" href="/">← Panel</a>
+    </div>
+  </header>
+
+  <div class="container" role="main">
+
+    <!-- Header -->
+    <div class="header">
+      <p class="eyebrow">Módulo 05 · Registro fuente</p>
+      <h1>Base de Datos de Delitos</h1>
+      <p class="subtitle">CTM El Risco - Registro Completo de Incidentes</p>
+      <p class="description">
+        Exploración detallada de todos los delitos registrados en la zona de CTM El Risco.
+        Cada card muestra información completa del incidente incluyendo tipo, fecha, hora y ubicación geográfica.
+      </p>
+    </div>
+
+    <!-- Controles y Filtros -->
+    <div class="controls">
+      <h2 class="sr-only">Filtros</h2>
+      <h3>Filtros y Búsqueda</h3>
+      <div class="filters">
+        <div class="filter-group">
+          <label for="tipoFilter">Tipo de Delito</label>
+          <select id="tipoFilter">
+            <option value="">Todos los tipos</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="yearFilter">Año</label>
+          <select id="yearFilter">
+            <option value="">Todos los años</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="searchText">Búsqueda</label>
+          <input type="text" id="searchText" placeholder="Buscar por tipo o fecha...">
+        </div>
+        <div class="filter-group">
+          <label for="itemsPerPage">Elementos por página</label>
+          <select id="itemsPerPage">
+            <option value="20">20 delitos</option>
+            <option value="50">50 delitos</option>
+            <option value="100">100 delitos</option>
+            <option value="all">Todos</option>
+          </select>
+        </div>
+      </div>
+      <div class="search-controls">
+        <button class="btn btn-primary" onclick="aplicarFiltros()">Aplicar Filtros</button>
+        <button class="btn btn-secondary" onclick="limpiarFiltros()">Limpiar Filtros</button>
+      </div>
+    </div>
+
+    <!-- Barra de Estadísticas -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-number" id="totalDelitos">0</span>
+        <span class="stat-label">Total Delitos</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="tiposUnicos">0</span>
+        <span class="stat-label">Tipos Únicos</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="delitosMostrados">0</span>
+        <span class="stat-label">Mostrados</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="rangoFechas">-</span>
+        <span class="stat-label">Rango Temporal</span>
+      </div>
+    </div>
+
+    <!-- Grid de Delitos -->
+    <div id="delitosContainer">
+      <div class="loading">Cargando delitos...</div>
+    </div>
+
+    <!-- Paginación -->
+    <div class="pagination" id="pagination" style="display: none;">
+      <button onclick="cambiarPagina('prev')" id="prevBtn">← Anterior</button>
+      <span id="pageInfo">Página 1 de 1</span>
+      <button onclick="cambiarPagina('next')" id="nextBtn">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Script para cargar y mostrar los datos -->

@@ -1,1159 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mapa de Zonas de Riesgo - CTM El Risco</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    /* Optimizaciones móviles globales */
-    html {
-      -webkit-text-size-adjust: 100%;
-      -ms-text-size-adjust: 100%;
-      touch-action: manipulation;
-    }
-
-    body {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      padding: 0;
-      -webkit-overflow-scrolling: touch;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-    }
-
-    /* Permitir selección en elementos de texto específicos */
-    .leyenda,
-    .estadisticas,
-    .loading,
-    .notificacion,
-    .resultados-filtro {
-      user-select: text;
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-    }
-
-    .container {
-      max-width: none;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .header {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      margin: 0 auto 20px auto;
-    }
-
-    .header h1 {
-      color: #2c3e50;
-      font-size: 2.2rem;
-      text-align: center;
-      margin-bottom: 5px;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #7f8c8d;
-      font-size: 1rem;
-      margin-bottom: 12px;
-    }
-
-    .filtros-container {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 20px;
-      margin-bottom: 10px;
-    }
-
-    .filtro-card {
-      background: #f8f9fa;
-      border-radius: 10px;
-      padding: 15px;
-      border: 2px solid #e9ecef;
-      transition: all 0.3s ease;
-    }
-
-    .filtro-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      border-color: #667eea;
-    }
-
-    .filtro-card h3 {
-      color: #2c3e50;
-      font-size: 1rem;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .filtro-card select {
-      width: 100%;
-      padding: 8px;
-      border: 2px solid #e9ecef;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      background: white;
-      transition: border-color 0.3s ease;
-    }
-
-    .filtro-card select:focus {
-      outline: none;
-      border-color: #667eea;
-    }
-
-    /* Estilos para la nueva columna de tipos de delito */
-    .filtro-tipos-delito {
-      flex: 2;
-    }
-
-    .tipos-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-height: 200px;
-      overflow-y: auto;
-      padding: 10px;
-      background: white;
-      border-radius: 8px;
-      border: 2px solid #e9ecef;
-    }
-
-    /* Estilos para los chips */
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      background: #f8f9fa;
-      border: 2px solid #e9ecef;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      user-select: none;
-      min-height: 36px;
-    }
-
-    .chip:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .chip.activo {
-      background: linear-gradient(45deg, #667eea, #764ba2);
-      color: white;
-      border-color: #667eea;
-    }
-
-    .chip.maestro {
-      background: rgba(102, 126, 234, 0.1);
-      border-color: #667eea;
-      font-weight: bold;
-      color: #2c3e50;
-      margin-bottom: 8px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .chip.maestro.activo {
-      background: #667eea;
-      color: white;
-    }
-
-    /* Estilos para la columna de otros filtros */
-    .filtro-otros {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    .filtro-grupo {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .filtro-grupo h3 {
-      color: #2c3e50;
-      font-size: 1rem;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .filtro-grupo select {
-      width: 100%;
-      padding: 10px;
-      border: 2px solid #e9ecef;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: white;
-      transition: border-color 0.3s ease;
-    }
-
-    .filtro-grupo select:focus {
-      outline: none;
-      border-color: #667eea;
-    }
-
-    .botones-container {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-
-    .btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(45deg, #667eea, #764ba2);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-    }
-
-    .btn-secondary {
-      background: #6c757d;
-      color: white;
-    }
-
-    .btn-secondary:hover {
-      background: #5a6268;
-      transform: translateY(-2px);
-    }
-
-    .mapa-container {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      position: relative;
-      margin: 0 -20px;
-      border-radius: 0;
-    }
-
-    .mapa-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .mapa-title {
-      color: #2c3e50;
-      font-size: 1.8rem;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .controles-mapa {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      width: 100%;
-    }
-
-    .control-btn {
-      padding: 10px 15px;
-      background: #f8f9fa;
-      border: 2px solid #e9ecef;
-      border-radius: 15px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      color: #495057;
-    }
-
-    .control-btn:hover {
-      background: #667eea;
-      color: white;
-      border-color: #667eea;
-      transform: translateY(-1px);
-    }
-
-    .control-btn.activo {
-      background: #28a745;
-      color: white;
-      border-color: #28a745;
-    }
-
-    .control-btn.inactivo {
-      background: #dc3545;
-      color: white;
-      border-color: #dc3545;
-      opacity: 0.8;
-    }
-
-    #map {
-      height: 80vh;
-      width: 100%;
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    }
-
-    .estadisticas {
-      position: absolute;
-      top: 90px;
-      right: 30px;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 20px 20px 20px 20px;
-      border-radius: 15px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      z-index: 1000;
-      min-width: 220px;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .estadisticas h4 {
-      color: #2c3e50;
-      margin: 0 0 15px 0;
-      font-size: 1.2rem;
-      text-align: center;
-      border-bottom: 2px solid #667eea;
-      padding-bottom: 8px;
-    }
-
-    .stat-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-      padding: 5px 0;
-    }
-
-    .stat-number {
-      font-weight: 700;
-      color: #667eea;
-      font-size: 1.1rem;
-      background: rgba(102, 126, 234, 0.1);
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-
-    .leyenda {
-      padding: 15px;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 15px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      max-height: 400px;
-      overflow-y: auto;
-      width: 300px;
-      backdrop-filter: blur(5px);
-    }
-
-    .leyenda h4 {
-      margin: 0 0 15px;
-      font-size: 1.2rem;
-      color: #2c3e50;
-      border-bottom: 2px solid #667eea;
-      padding-bottom: 8px;
-      text-align: center;
-    }
-
-    .leyenda-section {
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #eee;
-    }
-
-    .leyenda-section:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-    }
-
-    .leyenda-section strong {
-      display: block;
-      margin-bottom: 8px;
-      color: #2c3e50;
-      font-size: 0.95rem;
-    }
-
-    .leyenda-item {
-      display: flex;
-      align-items: center;
-      margin-bottom: 8px;
-      padding: 5px;
-      border-radius: 8px;
-      transition: background 0.2s ease;
-    }
-
-    .leyenda-item:hover {
-      background: #f8f9fa;
-    }
-
-    .color-box {
-      width: 20px;
-      height: 20px;
-      margin-right: 12px;
-      border-radius: 5px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    .loading {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: white;
-      padding: 30px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      z-index: 2000;
-      text-align: center;
-    }
-
-    .loading h3 {
-      color: #2c3e50;
-      margin-bottom: 15px;
-    }
-
-    .spinner {
-      width: 40px;
-      height: 40px;
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #667eea;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto;
-    }
-
-    @keyframes spin {
-      0% {
-        transform: rotate(0deg);
-      }
-
-      100% {
-        transform: rotate(360deg);
-      }
-    }
-
-    .error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 2px solid #f5c6cb;
-    }
-
-    .notificacion {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.8);
-      color: white;
-      padding: 15px 25px;
-      border-radius: 25px;
-      z-index: 2000;
-      font-size: 1rem;
-      font-weight: 500;
-    }
-
-    .resultados-filtro {
-      background: #e8f4fd;
-      border: 1px solid #bee5eb;
-      border-radius: 10px;
-      padding: 15px;
-      margin-top: 15px;
-      text-align: center;
-    }
-
-    .resultados-filtro strong {
-      color: #2c3e50;
-      font-size: 1.1rem;
-    }
-
-    /* Mobile First - Optimización completa para móviles */
-
-    /* Pantallas muy pequeñas (hasta 480px) */
-    @media (max-width: 480px) {
-      .container {
-        padding: 5px;
-      }
-
-      .header {
-        margin: 0 auto 10px auto;
-        padding: 12px;
-        border-radius: 12px;
-      }
-
-      .header h1 {
-        font-size: 1.6rem;
-        margin-bottom: 5px;
-      }
-
-      .subtitle {
-        font-size: 0.9rem;
-        margin-bottom: 12px;
-      }
-
-      .filtros-container {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-
-      .filtro-card {
-        padding: 12px;
-        border-radius: 10px;
-      }
-
-      .filtro-card h3 {
-        font-size: 1rem;
-        margin-bottom: 8px;
-      }
-
-      .tipos-chips {
-        max-height: 150px;
-        padding: 8px;
-        gap: 6px;
-      }
-
-      .chip {
-        padding: 6px 10px;
-        font-size: 0.8rem;
-        min-height: 32px;
-      }
-
-      .chip.maestro {
-        margin-bottom: 6px;
-        padding: 8px 12px;
-      }
-
-      .filtro-otros {
-        gap: 12px;
-      }
-
-      .filtro-grupo h3 {
-        font-size: 0.95rem;
-        margin-bottom: 6px;
-      }
-
-      .filtro-grupo select {
-        padding: 8px;
-        font-size: 0.9rem;
-      }
-
-      .botones-container {
-        flex-direction: row;
-        gap: 8px;
-        margin-bottom: 10px;
-      }
-
-      .btn {
-        padding: 12px 15px;
-        font-size: 0.9rem;
-        border-radius: 15px;
-        min-height: 42px;
-        justify-content: center;
-        flex: 1;
-      }
-
-      .mapa-container {
-        margin: 0 -5px;
-        border-radius: 0;
-        padding: 12px;
-      }
-
-      .mapa-header {
-        flex-direction: column;
-        gap: 8px;
-        margin-bottom: 10px;
-      }
-
-      .mapa-title {
-        font-size: 1.3rem;
-        text-align: center;
-      }
-
-      .controles-mapa {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        width: 100%;
-      }
-
-      .control-btn {
-        padding: 10px 6px;
-        font-size: 0.75rem;
-        border-radius: 10px;
-        min-height: 40px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-      }
-
-      #map {
-        height: 65vh;
-        border-radius: 10px;
-      }
-
-      .estadisticas {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        right: auto;
-        top: auto;
-        width: calc(100% - 40px);
-        max-width: 300px;
-        background: rgba(255, 255, 255, 0.98);
-        border: 2px solid #667eea;
-      }
-
-      .loading {
-        padding: 20px;
-        border-radius: 15px;
-      }
-
-      .loading h3 {
-        font-size: 1.2rem;
-      }
-
-      .notificacion {
-        top: 10px;
-        padding: 12px 20px;
-        font-size: 0.9rem;
-        max-width: calc(100% - 20px);
-        border-radius: 20px;
-      }
-    }
-
-    /* Tablets y pantallas medianas (481px - 768px) */
-    @media (min-width: 481px) and (max-width: 768px) {
-      .container {
-        padding: 8px;
-      }
-
-      .header {
-        padding: 15px;
-        margin-bottom: 12px;
-      }
-
-      .header h1 {
-        font-size: 2rem;
-        margin-bottom: 6px;
-      }
-
-      .subtitle {
-        font-size: 1rem;
-        margin-bottom: 15px;
-      }
-
-      .mapa-container {
-        margin: 0 -8px;
-        border-radius: 0;
-        padding: 15px;
-      }
-
-      .filtros-container {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        margin-bottom: 12px;
-      }
-
-      .filtro-card {
-        padding: 12px;
-        border-radius: 10px;
-      }
-
-      .filtro-card h3 {
-        font-size: 1rem;
-        margin-bottom: 8px;
-      }
-
-      .tipos-chips {
-        max-height: 160px;
-        padding: 10px;
-        gap: 6px;
-      }
-
-      .chip {
-        padding: 6px 10px;
-        font-size: 0.85rem;
-        min-height: 34px;
-      }
-
-      .filtro-otros {
-        gap: 12px;
-      }
-
-      .botones-container {
-        flex-direction: row;
-        gap: 10px;
-        margin-bottom: 12px;
-      }
-
-      .btn {
-        padding: 12px 20px;
-        font-size: 1rem;
-        min-height: 45px;
-        flex: 1;
-      }
-
-      .mapa-header {
-        margin-bottom: 12px;
-        gap: 12px;
-      }
-
-      .mapa-title {
-        font-size: 1.5rem;
-      }
-
-      .controles-mapa {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-      }
-
-      .control-btn {
-        padding: 10px 8px;
-        font-size: 0.8rem;
-        min-height: 42px;
-      }
-
-      #map {
-        height: 55vh;
-      }
-    }
-
-    /* Pantallas grandes (768px+) - Diseño optimizado para que el mapa sea principal */
-    @media (min-width: 769px) {
-      .controles-mapa {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .control-btn {
-        min-width: 120px;
-      }
-
-      #map {
-        height: 80vh;
-        /* Actualizado para coincidir con el nuevo valor optimizado */
-      }
-    }
-
-    /* Mejoras para dispositivos táctiles */
-    @media (hover: none) and (pointer: coarse) {
-      .control-btn {
-        min-height: 48px;
-        font-size: 0.9rem;
-      }
-
-      .btn {
-        min-height: 50px;
-      }
-
-      .tipo-item input[type="checkbox"] {
-        min-width: 22px;
-        min-height: 22px;
-      }
-
-      .filtro-card select {
-        min-height: 48px;
-        font-size: 1rem;
-      }
-    }
-
-    /* Orientación horizontal en móviles */
-    @media (max-width: 768px) and (orientation: landscape) {
-      #map {
-        height: 50vh;
-      }
-
-      .header {
-        margin-bottom: 10px;
-      }
-
-      .filtros-container {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-
-      .botones-container {
-        flex-direction: row;
-        gap: 10px;
-      }
-
-      .mapa-header {
-        margin-bottom: 10px;
-      }
-    }
-
-    /* Pantallas muy grandes (1200px+) - Mapa súper protagonista */
-    @media (min-width: 1200px) {
-      .tipos-chips {
-        max-height: 180px;
-        /* Más espacio en pantallas grandes */
-      }
-
-      .chip {
-        padding: 6px 10px;
-        font-size: 0.8rem;
-        /* Más compacto en pantallas grandes */
-      }
-
-      .chip.maestro {
-        padding: 8px 12px;
-        margin-bottom: 6px;
-      }
-
-      .filtro-card {
-        padding: 12px;
-        /* Más compacto en pantallas grandes */
-      }
-
-      .filtro-card h3 {
-        font-size: 0.95rem;
-        /* Ligeramente más pequeño */
-        margin-bottom: 6px;
-      }
-
-      .filtro-grupo h3 {
-        font-size: 0.9rem;
-        margin-bottom: 6px;
-      }
-
-      .filtro-grupo select {
-        padding: 8px;
-        font-size: 0.85rem;
-      }
-
-      #map {
-        height: 85vh;
-        /* Aún más altura para el mapa en pantallas grandes */
-      }
-
-      .header {
-        padding: 18px;
-        /* Ligeramente menos padding */
-      }
-
-      .botones-container {
-        margin-bottom: 8px;
-        /* Menos margen */
-      }
-    }
-
-    /* Estilos para modo fullscreen */
-    .mapa-container.fullscreen {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      border-radius: 0 !important;
-      background: #000 !important;
-    }
-
-    .mapa-container.fullscreen #map {
-      height: 100vh !important;
-      width: 100vw !important;
-      border-radius: 0 !important;
-    }
-
-    .mapa-container.fullscreen .mapa-header {
-      position: absolute !important;
-      top: 10px !important;
-      left: 10px !important;
-      right: 10px !important;
-      z-index: 10000 !important;
-      background: rgba(255, 255, 255, 0.95) !important;
-      border-radius: 10px !important;
-      padding: 10px !important;
-      backdrop-filter: blur(10px) !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    .mapa-container.fullscreen .estadisticas {
-      top: 80px !important;
-      right: 10px !important;
-      background: rgba(255, 255, 255, 0.95) !important;
-      backdrop-filter: blur(10px) !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    .mapa-container.fullscreen .leyenda {
-      background: rgba(255, 255, 255, 0.95) !important;
-      backdrop-filter: blur(10px) !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    /* Botón fullscreen activo */
-    .control-btn.fullscreen-activo {
-      background: #ff6b7a !important;
-      color: white !important;
-      border-color: #ff6b7a !important;
-    }
-
-    /* Estilos para tooltips de zonas cercanas */
-    .zona-tooltip {
-      background: rgba(0, 0, 0, 0.8) !important;
-      color: white !important;
-      border: none !important;
-      border-radius: 8px !important;
-      font-size: 12px !important;
-      font-weight: 500 !important;
-      padding: 6px 10px !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    .zona-tooltip::before {
-      border-top-color: rgba(0, 0, 0, 0.8) !important;
-    }
-
-    /* Estilos para iconos de zonas cercanas */
-    .icono-zona {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      background: rgba(255, 255, 255, 0.9) !important;
-      border: 2px solid #333 !important;
-      border-radius: 50% !important;
-      font-size: 18px !important;
-      width: 32px !important;
-      height: 32px !important;
-      text-align: center !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-      backdrop-filter: blur(5px) !important;
-      transition: all 0.3s ease !important;
-    }
-
-    .icono-zona:hover {
-      transform: scale(1.2) !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
-      z-index: 1000 !important;
-    }
-
-    /* Estilos específicos por tipo de zona */
-    .icono-parque {
-      border-color: #28a745 !important;
-      background: rgba(40, 167, 69, 0.1) !important;
-    }
-
-    .icono-escuela {
-      border-color: #ffc107 !important;
-      background: rgba(255, 193, 7, 0.1) !important;
-    }
-
-    .icono-baldio {
-      border-color: #6c757d !important;
-      background: rgba(108, 117, 125, 0.1) !important;
-    }
-
-    .icono-bomberos {
-      border-color: #dc3545 !important;
-      background: rgba(220, 53, 69, 0.1) !important;
-    }
-
-    .icono-iglesia {
-      border-color: #6f42c1 !important;
-      background: rgba(111, 66, 193, 0.1) !important;
-    }
-
-    /* Responsive para iconos en móviles */
-    @media (max-width: 768px) {
-      .icono-zona {
-        font-size: 16px !important;
-        width: 28px !important;
-        height: 28px !important;
-        border-width: 1.5px !important;
-      }
-
-      .icono-zona:hover {
-        transform: scale(1.1) !important;
-      }
-    }
-
-    /* Botón de regreso al índice principal */
-    .back-button {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      background: rgba(255, 255, 255, 0.95);
-      border: none;
-      border-radius: 50px;
-      padding: 12px 20px;
-      cursor: pointer;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      transition: all 0.3s ease;
-      z-index: 1000;
-      backdrop-filter: blur(10px);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #2c3e50;
-      border: 2px solid rgba(102, 126, 234, 0.2);
-    }
-
-    .back-button:hover {
-      background: white;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      border-color: #667eea;
-      color: #667eea;
-    }
-
-    @media (max-width: 768px) {
-      .back-button {
-        position: relative;
-        top: auto;
-        left: auto;
-        margin-bottom: 15px;
-        width: 100%;
-        text-align: center;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Botón de regreso al índice principal -->
-  <button class="back-button" onclick="window.location.href='../index.html'">
-    ← Volver al Índice Principal
-  </button>
-
-  <div class="container">
-    <!-- Header con título -->
-    <div class="header">
-      <h1>🗺️ Mapa de Seguridad</h1>
-      <p class="subtitle">CTM El Risco - Encuentra las zonas más seguras</p>
-
-      <!-- Filtros principales -->
-      <div class="filtros-container">
-        <div class="filtro-card filtro-tipos-delito">
-          <h3>📊 Tipos de Delito</h3>
-          <div class="tipos-chips" id="tipos-delito">
-            <!-- Se llenarán dinámicamente como chips -->
-          </div>
-        </div>
-
-        <div class="filtro-card filtro-otros">
-          <div class="filtro-grupo">
-            <h3>🗓️ Año</h3>
-            <select id="filtro-ano">
-              <option value="">Todos los años</option>
-              <!-- Se llenarán dinámicamente -->
-            </select>
-          </div>
-
-          <div class="filtro-grupo">
-            <h3>📈 Nivel de Peligro</h3>
-            <select id="nivel-riesgo">
-              <option value="1">🟢 Mostrar todo</option>
-              <option value="2">🟡 Medio peligro o más</option>
-              <option value="3">🟠 Alto peligro o más</option>
-              <option value="5">🔴 Solo muy peligroso</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- Resultados de filtros -->
-      <div class="resultados-filtro" id="resultados-filtro" style="display: none;">
-        <!-- Se mostrará información de los filtros aplicados -->
-      </div>
-    </div>
-
-    <!-- Container del mapa -->
-    <div class="mapa-container">
-      <div class="mapa-header">
-        <h2 class="mapa-title">🏘️ Mapa Interactivo</h2>
-        <div class="controles-mapa">
-          <button class="control-btn" id="btn-centrar">🎯 Centrar</button>
-          <button class="control-btn" id="btn-toggle-puntos">📍 Puntos</button>
-          <button class="control-btn" id="btn-toggle-zonas">🔵 Zonas</button>
-          <button class="control-btn" id="btn-toggle-zonas-cercanas">🏘️ Zonas Cercanas</button>
-          <button class="control-btn" id="btn-cambiar-mapa">🗺️ Cambiar Mapa</button>
-          <button class="control-btn" id="btn-toggle-estadisticas">📊 Estadísticas</button>
-          <button class="control-btn" id="btn-toggle-leyenda">🔍 Leyenda</button>
-          <button class="control-btn" id="btn-fullscreen">🔳 Pantalla Completa</button>
-        </div>
-      </div>
-
-      <div id="map"></div>
-
-      <!-- Estadísticas flotantes -->
-      <div class="estadisticas" id="estadisticas" style="display: none;">
-        <h4>📊 Estadísticas</h4>
-        <div class="stat-item">
-          <span>Total delitos:</span>
-          <span class="stat-number" id="total-delitos-num">0</span>
-        </div>
-        <div class="stat-item">
-          <span>Tipos:</span>
-          <span class="stat-number" id="tipos-delitos-num">0</span>
-        </div>
-        <div class="stat-item">
-          <span>Filtrados:</span>
-          <span class="stat-number" id="delitos-mostrados">0</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Loading -->
-  <div class="loading" id="loading">
-    <h3>🔄 Cargando mapa...</h3>
-    <div class="spinner"></div>
-    <p>Preparando datos de seguridad</p>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
-  <script src="../datos/delitos.js"></script>
-  <script src="../datos/poligonos_zonas.js"></script>
-  <script>
-    // Variables globales
+// Variables globales
     let map;
     let delitosData = [];
     let delitosOriginales = []; // Datos sin filtrar
@@ -1168,7 +13,7 @@
     let mostrandoEstadisticas = true;  // Se ajustará según el dispositivo
     let mostrandoLeyenda = true;       // Se ajustará según el dispositivo
     let currentTileLayer;
-    let tipoMapaActual = 2;  // Cambiado: Híbrido por defecto (índice 2)
+    let tipoMapaActual = 0;  // Cambiado: Híbrido por defecto (índice 2)
     let enFullscreen = false;  // Estado de pantalla completa
     let filtrosActivos = {
       tiposDelito: [],
@@ -1179,6 +24,11 @@
 
     // Configuraciones de diferentes mapas
     const tiposMapas = [
+      {
+        nombre: 'Carto Oscuro',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=__CARTO_KEY__',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      },
       {
         nombre: 'Google Maps Estándar',
         url: 'https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}',
@@ -1247,7 +97,7 @@
     function mostrarError(mensaje) {
       const loading = document.getElementById('loading');
       loading.innerHTML = `
-        <h3>❌ Error</h3>
+        <h3>Error</h3>
         <p>${mensaje}</p>
       `;
       loading.classList.add('error');
@@ -1333,7 +183,7 @@
     function procesarDelitos() {
       try {
         document.getElementById('loading').innerHTML = `
-          <h3>📊 Cargando datos...</h3>
+          <h3>Cargando datos...</h3>
           <div class="spinner"></div>
           <p>Procesando información de delitos</p>
         `;
@@ -1347,7 +197,7 @@
         }
 
         document.getElementById('loading').innerHTML = `
-          <h3>🔍 Analizando zona...</h3>
+          <h3>Analizando zona...</h3>
           <div class="spinner"></div>
           <p>Filtrando delitos en el área</p>
         `;
@@ -1565,11 +415,11 @@
           const div = L.DomUtil.create('div', 'leyenda');
 
           // Título principal
-          div.innerHTML = '<h4>🗂️ Leyenda del Mapa</h4>';
+          div.innerHTML = '<h3>Leyenda del Mapa</h3>';
 
           // Sección de zonas de riesgo (delitos) - solo si están activas
           if (mostrandoZonas) {
-            div.innerHTML += '<div style="border-bottom: 1px solid #eee; margin-bottom: 10px; padding-bottom: 8px;"><strong>🔍 Niveles de Seguridad</strong></div>';
+            div.innerHTML += '<div style="border-bottom: 1px solid rgba(255,255,255,0.10); margin-bottom: 10px; padding-bottom: 8px;"><strong>🔍 Niveles de Seguridad</strong></div>';
 
             const niveles = [
               { nivel: 'Seguro', color: '#26de81', desc: '1 delito', emoji: '🟢' },
@@ -1589,7 +439,7 @@
           }
 
           // Sección de zonas de interés (escuelas y parques) - siempre visible
-          div.innerHTML += '<div style="border-bottom: 1px solid #eee; margin: 10px 0; padding-bottom: 8px;"><strong>🏘️ Zonas de Interés</strong></div>';
+          div.innerHTML += '<div style="border-bottom: 1px solid rgba(255,255,255,0.10); margin: 10px 0; padding-bottom: 8px;"><strong>🏘️ Zonas de Interés</strong></div>';
 
           // Obtener estadísticas actuales de zonas cercanas si están disponibles
           const estadisticasActuales = estadisticasZonasCercanas || {
@@ -1625,7 +475,7 @@
 
           // Nota informativa
           if (!mostrandoZonasCercanas) {
-            div.innerHTML += '<div style="margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 5px; font-size: 12px; color: #666; text-align: center;">💡 Activa "Zonas Cercanas" para ver estos elementos en el mapa</div>';
+            div.innerHTML += '<div style="margin-top: 10px; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 5px; font-size: 12px; color: var(--text-2); text-align: center;">💡 Activa "Zonas Cercanas" para ver estos elementos en el mapa</div>';
           }
 
           return div;
@@ -1657,7 +507,7 @@
       try {
         document.getElementById('btn-centrar').addEventListener('click', function () {
           const poligonoLayer = L.geoJSON(poligonoElRisco, {
-            style: { color: '#667eea', fillOpacity: 0.1, weight: 3 }
+            style: { color: '#7DA9FF', fillOpacity: 0.1, weight: 3 }
           });
           map.fitBounds(poligonoLayer.getBounds());
           mostrarNotificacion('🎯 Mapa centrado en CTM El Risco');
@@ -1774,7 +624,7 @@
         // Añadir el polígono al mapa
         const poligonoLayer = L.geoJSON(poligonoElRisco, {
           style: {
-            color: '#667eea',
+            color: '#7DA9FF',
             fillOpacity: 0.1,
             weight: 3
           }
@@ -1852,9 +702,6 @@
         const chipLimpiar = document.createElement('div');
         chipLimpiar.className = 'chip limpiar';
         chipLimpiar.innerHTML = '🧹 Resetear Todo';
-        chipLimpiar.style.background = '#e74c3c';
-        chipLimpiar.style.color = 'white';
-        chipLimpiar.style.borderColor = '#e74c3c';
         chipLimpiar.style.marginBottom = '8px';
         chipLimpiar.style.width = '100%';
         chipLimpiar.style.justifyContent = 'center';
@@ -2099,7 +946,7 @@
       resultadosDiv.style.display = 'block';
       resultadosDiv.innerHTML = `
         <strong>📊 Resultados del Filtro</strong><br>
-        <br>Se muestran <span style="color: #667eea; font-weight: bold;">${filtrados}</span> de ${total} delitos (${porcentaje}%)<br>
+        <br>Se muestran <span style="color: #7DA9FF; font-weight: bold;">${filtrados}</span> de ${total} delitos (${porcentaje}%)<br>
         <small>Los datos en el mapa han sido actualizados</small>
       `;
     }
@@ -2366,7 +1213,8 @@
         // Ajustar altura del mapa
         const mapa = document.getElementById('map');
         if (mapa && espacioDisponibleParaMapa > 200) {
-          const alturaMapaOptima = Math.min(espacioDisponibleParaMapa, window.innerHeight * 0.6);
+          // Nunca por debajo de 360px: un mapa de 200px no es usable
+          const alturaMapaOptima = Math.max(360, Math.min(espacioDisponibleParaMapa, window.innerHeight * 0.6));
           mapa.style.height = alturaMapaOptima + 'px';
         }
 
@@ -2929,11 +1777,11 @@
           const div = L.DomUtil.create('div', 'leyenda');
 
           // Título principal
-          div.innerHTML = '<h4>🗂️ Leyenda del Mapa</h4>';
+          div.innerHTML = '<h3>Leyenda del Mapa</h3>';
 
           // Sección de zonas de riesgo (delitos)
           if (mostrandoZonas) {
-            div.innerHTML += '<div style="border-bottom: 1px solid #eee; margin-bottom: 10px; padding-bottom: 8px;"><strong>🔍 Niveles de Seguridad</strong></div>';
+            div.innerHTML += '<div style="border-bottom: 1px solid rgba(255,255,255,0.10); margin-bottom: 10px; padding-bottom: 8px;"><strong>🔍 Niveles de Seguridad</strong></div>';
 
             const nivelesSeguridad = [
               { nivel: 'Seguro', color: '#26de81', desc: '1 delito', emoji: '🟢' },
@@ -2954,7 +1802,7 @@
 
           // Sección de zonas cercanas
           if (mostrandoZonasCercanas) {
-            div.innerHTML += '<div style="border-bottom: 1px solid #eee; margin: 10px 0; padding-bottom: 8px;"><strong>🏘️ Zonas de Interés</strong></div>';
+            div.innerHTML += '<div style="border-bottom: 1px solid rgba(255,255,255,0.10); margin: 10px 0; padding-bottom: 8px;"><strong>🏘️ Zonas de Interés</strong></div>';
 
             const categoriasZonas = [
               { tipo: 'parque', nombre: 'Áreas Verdes/Parques', color: '#28a745', emoji: '🌳', cantidad: estadisticas.parques },
@@ -2981,7 +1829,7 @@
 
           // Si no hay nada que mostrar
           if (!mostrandoZonas && !mostrandoZonasCercanas) {
-            div.innerHTML += '<div style="text-align: center; color: #666; font-style: italic;">Activa las capas para ver la leyenda</div>';
+            div.innerHTML += '<div style="text-align: center; color: var(--text-2); font-style: italic;">Activa las capas para ver la leyenda</div>';
           }
 
           return div;
@@ -2994,7 +1842,3 @@
     }
 
     // Crear puntos de delitos individuales
-  </script>
-</body>
-
-</html>

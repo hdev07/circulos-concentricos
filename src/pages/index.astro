@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import bodyHtml from '../partials/index.html?raw';
+
+const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+---
+
+<Layout title={"Observatorio CTM El Risco — Análisis Geoespacial de Delitos"} description={"Observatorio geoespacial de CTM El Risco: mapas interactivos, zonas de riesgo, hot spots y modelos urbanos sobre 400 incidentes registrados."}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/styles/index.css" />
+    <link rel="stylesheet" href="/theme.css" />
+  </Fragment>
+
+  <Fragment set:html={bodyHtml} />
+
+
+</Layout>

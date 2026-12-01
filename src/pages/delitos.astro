@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import bodyHtml from '../partials/delitos.html?raw';
+import pageJsRaw from '../scripts/delitos.js?raw';
+
+const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
+---
+
+<Layout title={"Mapa de Delitos — Observatorio CTM El Risco"} description={"Mapa interactivo de los 400 incidentes registrados en CTM El Risco, con filtros por tipología, año y visualización por concentración."}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="/styles/delitos.css" />
+    <link rel="stylesheet" href="/theme.css" />
+  </Fragment>
+
+  <Fragment set:html={bodyHtml} />
+
+  <script is:inline src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script is:inline src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script is:inline src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script is:inline src="https://unpkg.com/leaflet-image@0.4.0/leaflet-image.js"></script>
+  <script is:inline src="/datos/delitos.js"></script>
+  <script is:inline set:html={scriptBody}></script>
+</Layout>

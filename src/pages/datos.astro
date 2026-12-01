@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import bodyHtml from '../partials/datos.html?raw';
+import pageJsRaw from '../scripts/datos.js?raw';
+
+const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? '';
+const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
+---
+
+<Layout title={"Base de Datos — Observatorio CTM El Risco"} description={"Registro completo de incidentes de CTM El Risco: tipología, fecha, hora y coordenadas geográficas verificables."}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/styles/datos.css" />
+    <link rel="stylesheet" href="/theme.css" />
+  </Fragment>
+
+  <Fragment set:html={bodyHtml} />
+
+  <script is:inline src="/datos/delitos.js"></script>
+  <script is:inline set:html={scriptBody}></script>
+</Layout>
