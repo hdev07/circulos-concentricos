@@ -19,4 +19,5 @@ const scriptBody = pageJsRaw.replaceAll('__CARTO_KEY__', cartoKey);
   <script is:inline src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
   <script is:inline src="/datos/delitos.js"></script>
   <script is:inline set:html={scriptBody}></script>
+  <script is:inline src="/filtros-bar.js"></script>
 </Layout>
